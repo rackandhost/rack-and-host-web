@@ -1,0 +1,53 @@
+[tools]
+node = "24"
+pnpm = "10"
+"npm:@fission-ai/openspec" = "latest"
+gitleaks = "latest"
+
+[env]
+_.path = "./node_modules/.bin"
+
+[tasks.install]
+description = "Install project dependencies with pnpm"
+run = "pnpm install --frozen-lockfile || pnpm install"
+sources = ["package.json", "pnpm-lock.yaml", "mise.toml"]
+
+[tasks.dev]
+description = "Run Astro development server"
+run = "pnpm run dev"
+
+[tasks.build]
+description = "Build static Astro site"
+run = "pnpm run build"
+
+[tasks.preview]
+description = "Preview built Astro site locally"
+run = "pnpm run preview"
+
+[tasks.check]
+description = "Run Astro type and diagnostics check"
+run = "pnpm run check"
+
+[tasks.lint]
+description = "Run linter / formatter check"
+run = "pnpm run lint"
+
+[tasks.test]
+description = "Run automated tests"
+run = "pnpm run test"
+
+[tasks."spec:list"]
+description = "List active OpenSpec changes"
+run = "openspec list"
+
+[tasks."spec:validate"]
+description = "Validate OpenSpec specifications"
+run = "openspec validate --all --strict --no-interactive"
+
+[tasks."security:audit"]
+description = "Run pnpm dependency vulnerability audit"
+run = "pnpm audit --audit-level=moderate"
+
+[tasks."security:secrets"]
+description = "Scan repository for leaked secrets with gitleaks"
+run = "gitleaks detect --source . --no-git --redact --no-banner"
