@@ -1,0 +1,296 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const navLinks = [
+  { href: '/products', label: 'Products' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/studio', label: 'Studio' },
+  { href: '/community', label: 'Community' },
+  { href: '/press', label: 'Press' },
+] as const;
+
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isCurrent(href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header class="site-hdr">
+  <div class="wrap hdr-inner">
+    <a href="/" class="hdr-brand" aria-label="Rack&Host, home">
+      <svg
+        class="hdr-wm"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 -8 640 98"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g transform="translate(0 -6) scale(1.15)">
+          <mask id="rhm-hdr" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
+            <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
+            <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
+            <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+            <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
+            <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+            <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
+            <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+          </mask>
+          <g fill="#F2F2F2" mask="url(#rhm-hdr)">
+            <rect x="0" y="0" width="96" height="20" rx="5"></rect>
+            <rect x="0" y="30" width="96" height="20" rx="5"></rect>
+            <rect x="0" y="60" width="96" height="20" rx="5"></rect>
+          </g>
+          <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
+          <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
+        </g>
+        <text
+          x="136"
+          y="76"
+          font-size="100"
+          font-family="Manrope Variable, Manrope, sans-serif"
+          font-weight="450"
+          letter-spacing="-3"
+          fill="#F2F2F2"
+        >
+          Rack&amp;Host
+        </text>
+      </svg>
+    </a>
+
+    <nav aria-label="Primary" class="nav-x">
+      {
+        navLinks.map((item) => {
+          const active = isCurrent(item.href);
+          return (
+            <a
+              class:list={['nl', { 'nl-active': active }]}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hdr-actions">
+      <ThemeToggle />
+      <a
+        href="https://github.com/rackandhost"
+        class="nav-x hdr-gh"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Rack&Host on GitHub"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.54 1.04 1.54 1.04.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.1.64-1.35-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.8c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.9.68 1.81v2.69c0 .26.18.57.69.48A10 10 0 0 0 12 2Z"
+          />
+        </svg>
+      </a>
+
+      <details class="mnav" data-mobile-nav>
+        <summary class="mnav-trigger">Menu</summary>
+        <nav aria-label="Primary, mobile" class="mnav-panel">
+          {
+            navLinks.map((item) => {
+              const active = isCurrent(item.href);
+              return (
+                <a
+                  class:list={['nl', { 'nl-active': active }]}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <a
+            class="nl"
+            href="https://github.com/rackandhost"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-hdr {
+    --focus-ring: var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--chassis);
+    border-bottom: 1px solid #2a2a2a;
+  }
+
+  .hdr-inner {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .hdr-brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .hdr-wm {
+    overflow: visible;
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+
+  .nav-x {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nl {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 7px;
+    font: 500 15px var(--font-sans);
+    color: #c8c8c8;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  .nl:hover {
+    background: #242424;
+    color: #ffffff;
+  }
+
+  .nl-active {
+    background: #242424;
+    color: #ffffff;
+  }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .hdr-gh {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid #2a2a2a;
+    color: #e6e6e6;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+
+  .hdr-gh:hover {
+    background: #242424;
+    border-color: #3a3a3a;
+  }
+
+  .mnav {
+    display: none;
+    position: relative;
+  }
+
+  .mnav-trigger {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid #2a2a2a;
+    color: #e6e6e6;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mnav-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .mnav-panel {
+    position: absolute;
+    right: 0;
+    top: 52px;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 10px;
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 1023px) {
+    .nav-x {
+      display: none;
+    }
+
+    .mnav {
+      display: block;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .hdr-inner {
+      gap: 8px;
+    }
+
+    .hdr-actions {
+      gap: 6px;
+    }
+
+    .mnav-trigger {
+      padding: 0 10px;
+    }
+
+    .hdr-wm {
+      height: 20px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('[data-mobile-nav]').forEach((details) => {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && details.open) {
+        details.open = false;
+        details.querySelector<HTMLElement>('summary')?.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (details.open && event.target instanceof Node && !details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+  });
+</script>

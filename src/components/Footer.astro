@@ -1,0 +1,244 @@
+---
+interface Props {
+  onlineUnits?: number;
+}
+
+const { onlineUnits = 1 } = Astro.props;
+const unitLabel = onlineUnits === 1 ? '1 unit online' : `${onlineUnits} units online`;
+---
+
+<footer class="site-ftr">
+  <div class="wrap ftr-inner">
+    <div class="fg">
+      <div>
+        <a href="/" class="ftr-brand" aria-label="Rack&Host, home">
+          <svg
+            class="ftr-wm"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 -8 640 98"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <g transform="translate(0 -6) scale(1.15)">
+              <mask id="rhm-ftr" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
+                <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
+                <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
+                <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+                <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
+                <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+                <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
+                <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+              </mask>
+              <g fill="#F2F2F2" mask="url(#rhm-ftr)">
+                <rect x="0" y="0" width="96" height="20" rx="5"></rect>
+                <rect x="0" y="30" width="96" height="20" rx="5"></rect>
+                <rect x="0" y="60" width="96" height="20" rx="5"></rect>
+              </g>
+              <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
+              <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
+            </g>
+            <text
+              x="136"
+              y="76"
+              font-size="100"
+              font-family="Manrope Variable, Manrope, sans-serif"
+              font-weight="450"
+              letter-spacing="-3"
+              fill="#F2F2F2"
+            >
+              Rack&amp;Host
+            </text>
+          </svg>
+        </a>
+        <p class="ftr-tagline">
+          Independent software studio. Open source, privacy first, built in public.
+        </p>
+      </div>
+
+      <nav aria-label="Products" class="ftr-col">
+        <p class="ftr-heading">Products</p>
+        <a href="/products" class="ftr-link">All products</a>
+        <a
+          href="https://getmando.rackandhost.com"
+          class="ftr-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Mando
+        </a>
+      </nav>
+
+      <nav aria-label="Studio" class="ftr-col">
+        <p class="ftr-heading">Studio</p>
+        <a href="/studio" class="ftr-link">About</a>
+        <a href="/journal" class="ftr-link">Journal</a>
+        <a href="/press" class="ftr-link">Press kit</a>
+      </nav>
+
+      <nav aria-label="Community" class="ftr-col">
+        <p class="ftr-heading">Community</p>
+        <a
+          href="https://github.com/rackandhost"
+          class="ftr-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+        <a
+          href="https://www.buymeacoffee.com/rackandhost"
+          class="ftr-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buy Me a Coffee
+        </a>
+        <a href="/rss.xml" class="ftr-link">RSS feed</a>
+      </nav>
+    </div>
+
+    <div class="spec-plate ftr-plate" role="group" aria-label="Studio spec plate">
+      <div>
+        <span class="plate-k">Studio</span>
+        <span class="plate-v">Rack&amp;Host · Independent</span>
+      </div>
+      <div>
+        <span class="plate-k">Rack-01</span>
+        <span class="plate-v plate-live">
+          <span class="led-dot" aria-hidden="true"></span>
+          {unitLabel}
+        </span>
+      </div>
+      <div>
+        <span class="plate-k">Source</span>
+        <span class="plate-v">Open, on GitHub</span>
+      </div>
+      <div>
+        <span class="plate-k">Tracking</span>
+        <span class="plate-v">No cookies</span>
+      </div>
+    </div>
+
+    <div class="ftr-meta">
+      <span>© 2026 Rack&amp;Host</span>
+      <span>Built in public, one unit at a time.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-ftr {
+    --focus-ring: var(--accent);
+    background: var(--chassis);
+    color: #c8c8c8;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  .ftr-inner {
+    padding-top: 48px;
+    padding-bottom: 28px;
+  }
+
+  .fg {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .ftr-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .ftr-wm {
+    overflow: visible;
+    display: block;
+    height: 30px;
+    width: auto;
+  }
+
+  .ftr-tagline {
+    margin: 18px 0 0;
+    max-width: 32ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #b4b4b4;
+  }
+
+  .ftr-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ftr-heading {
+    margin: 0 0 10px;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8c8c8c;
+  }
+
+  .ftr-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    color: #c8c8c8;
+    text-decoration: none;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .ftr-link:hover {
+    color: #ffffff;
+  }
+
+  .ftr-plate {
+    margin-top: 36px;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .plate-k {
+    display: block;
+    color: #8c8c8c;
+  }
+
+  .plate-v {
+    display: block;
+    margin-top: 4px;
+    color: #e6e6e6;
+  }
+
+  .plate-live {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ftr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #2a2a2a;
+    font: 400 13px var(--font-mono);
+    color: #8c8c8c;
+  }
+
+  @media (max-width: 1023px) {
+    .fg {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 719px) {
+    .fg {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

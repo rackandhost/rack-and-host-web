@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  canonicalPath?: string;
+  noindex?: boolean;
+  onlineUnits?: number;
+}
+
+const {
+  title,
+  description = 'Independent software studio building thoughtful, open-source tools for the self-hosting ecosystem.',
+  ogImage = '/og-default.png',
+  ogType = 'website',
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  onlineUnits = 1,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://rackandhost.com');
+const canonicalUrl = new URL(canonicalPath, siteBase).toString();
+const ogImageUrl = new URL(ogImage, siteBase).toString();
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" data-theme-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Rack&Host Journal"
+      href="/rss.xml"
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Rack&Host" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline>
+      (() => {
+        let mode = 'dark';
+        try {
+          const saved = localStorage.getItem('rh-theme');
+          if (saved === 'system' || saved === 'dark' || saved === 'light') {
+            mode = saved;
+          }
+        } catch {
+          mode = 'dark';
+        }
+
+        let eff = mode;
+        if (mode === 'system') {
+          let prefersLight;
+          try {
+            prefersLight =
+              Boolean(window.matchMedia) &&
+              window.matchMedia('(prefers-color-scheme: light)').matches;
+          } catch {
+            prefersLight = false;
+          }
+          eff = prefersLight ? 'light' : 'dark';
+        }
+
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = eff;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer onlineUnits={onlineUnits} />
+  </body>
+</html>

@@ -1,0 +1,113 @@
+/**
+ * Rack & Host Design Tokens
+ * Derived from design-reference/project/Guide02.dc.html, Guide03.dc.html, and Home4.dc.html.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface & text tokens (dark default) */
+  --bg: #121212;
+  --grid: rgba(255, 255, 255, 0.035);
+  --surface: #1A1A1A;
+  --surface-2: #222222;
+  --line: #2C2C2C;
+  --line-2: #3A3A3A;
+  --text: #F2F2F2;
+  --text-2: #B4B4B4;
+  --text-3: #8C8C8C;
+
+  /* Accent & interactive tokens */
+  --accent: #18FDC4;
+  --accent-ink: #18FDC4;
+  --focus-ring: #18FDC4;
+  --on-accent: #062B22;
+  --btn-bg: #F2F2F2;
+  --btn-ink: #121212;
+
+  /* Hardware & chassis tokens */
+  --chassis: #161616;
+  --chassis-rack: #0C0C0C;
+  --chassis-line: #2A2A2A;
+  --screw: #3A3A3A;
+  --led-ring: #2A2A2A;
+  --shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surface & text tokens (light) */
+  --bg: #F3F3F2;
+  --grid: rgba(0, 0, 0, 0.045);
+  --surface: #FFFFFF;
+  --surface-2: #E9E9E7;
+  --line: #D9D9D6;
+  --line-2: #C6C6C3;
+  --text: #141414;
+  --text-2: #404040;
+  --text-3: #5C5C5C;
+
+  /* Accent & interactive tokens */
+  --accent: #18FDC4;
+  --accent-ink: #00765B;
+  --focus-ring: #00765B;
+  --on-accent: #062B22;
+  --btn-bg: #141414;
+  --btn-ink: #F3F3F2;
+
+  /* Hardware & chassis tokens (chrome stays charcoal; rack shell adapts) */
+  --chassis: #161616;
+  --chassis-rack: #D6D6D3;
+  --chassis-line: #BDBDBA;
+  --screw: #A3A3A0;
+  --led-ring: #141414;
+  --shadow: 0 30px 60px -32px rgba(20, 20, 20, 0.35);
+}
+
+:root {
+  /* Theme-invariant brand, rack & product tokens */
+  --led: #18FDC4;
+  --rack: #0B0B0C;
+  --unit: #161719;
+  --unit-edge: #2A2B2E;
+  --status-warn: #E5A15A;
+  --product-mando: #CBA6F7;
+  --product-mando-ground: #1E1E2E;
+  --product-mando-ink: #CDD6F4;
+
+  /* Typography */
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 4px Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Radii */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-btn: 9px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* Layout & Grid */
+  --container: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section: clamp(64px, 8vw, 112px);
+  --grid-size: 44px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 200ms;
+  --t-med: 260ms;
+}

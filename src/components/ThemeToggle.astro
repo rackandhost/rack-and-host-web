@@ -1,0 +1,221 @@
+---
+const modes = [
+  { id: 'system', ariaLabel: 'Auto (system) theme', short: 'Auto' },
+  { id: 'dark', ariaLabel: 'Dark theme', short: 'Dark' },
+  { id: 'light', ariaLabel: 'Light theme', short: 'Light' },
+] as const;
+---
+
+<div class="tsw" role="radiogroup" aria-label="Color theme" data-theme-switcher>
+  {
+    modes.map((m) => (
+      <button
+        class="tsw-b"
+        type="button"
+        role="radio"
+        aria-checked={m.id === 'dark' ? 'true' : 'false'}
+        aria-label={m.ariaLabel}
+        tabindex={m.id === 'dark' ? 0 : -1}
+        data-theme-mode={m.id}
+      >
+        {m.id === 'system' && (
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+        )}
+        {m.id === 'dark' && (
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+          </svg>
+        )}
+        {m.id === 'light' && (
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+        )}
+        <span class="tsw-l">{m.short}</span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .tsw {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: #0e0e0e;
+    border: 1px solid #2a2a2a;
+  }
+
+  .tsw-b {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #9a9a9a;
+    font: 500 12px var(--font-mono);
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  .tsw-b:hover {
+    color: #f2f2f2;
+  }
+
+  .tsw-b[aria-checked='true'],
+  :global(html[data-theme-mode='system']) .tsw-b[data-theme-mode='system'],
+  :global(html[data-theme-mode='dark']) .tsw-b[data-theme-mode='dark'],
+  :global(html[data-theme-mode='light']) .tsw-b[data-theme-mode='light'] {
+    background: #2e2e2e;
+    color: #f2f2f2;
+  }
+
+  @media (max-width: 719px) {
+    .tsw {
+      padding: 2px;
+    }
+
+    .tsw-l {
+      display: none;
+    }
+
+    .tsw-b {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+  }
+</style>
+
+<script>
+  type ThemeMode = 'system' | 'dark' | 'light';
+  const STORAGE_KEY = 'rh-theme';
+  const VALID_MODES = new Set<ThemeMode>(['system', 'dark', 'light']);
+  const media =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: light)')
+      : null;
+
+  function normalizeMode(raw: string | null | undefined): ThemeMode {
+    return raw && VALID_MODES.has(raw as ThemeMode) ? (raw as ThemeMode) : 'dark';
+  }
+
+  function resolveTheme(mode: ThemeMode): 'dark' | 'light' {
+    if (mode === 'system') {
+      return media?.matches ? 'light' : 'dark';
+    }
+    return mode;
+  }
+
+  function applyTheme(mode: ThemeMode, persist: boolean) {
+    const root = document.documentElement;
+    root.dataset.themeMode = mode;
+    root.dataset.theme = resolveTheme(mode);
+
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, mode);
+      } catch {
+        // Ignore storage restrictions in private browsing modes.
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-switcher] [data-theme-mode]').forEach((btn) => {
+      const selected = btn.dataset.themeMode === mode;
+      btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+      btn.tabIndex = selected ? 0 : -1;
+    });
+  }
+
+  function initThemeSwitchers() {
+    let saved: ThemeMode;
+    try {
+      saved = normalizeMode(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      saved = normalizeMode(document.documentElement.dataset.themeMode);
+    }
+    applyTheme(saved, false);
+
+    document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((group) => {
+      if (group.dataset.bound === 'true') return;
+      group.dataset.bound = 'true';
+
+      const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-theme-mode]'));
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          applyTheme(normalizeMode(btn.dataset.themeMode), true);
+        });
+
+        btn.addEventListener('keydown', (event) => {
+          let nextIndex: number | null = null;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            nextIndex = (idx + 1) % buttons.length;
+          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            nextIndex = (idx - 1 + buttons.length) % buttons.length;
+          } else if (event.key === 'Home') {
+            nextIndex = 0;
+          } else if (event.key === 'End') {
+            nextIndex = buttons.length - 1;
+          }
+
+          if (nextIndex !== null) {
+            event.preventDefault();
+            const target = buttons[nextIndex];
+            applyTheme(normalizeMode(target.dataset.themeMode), true);
+            target.focus();
+          }
+        });
+      });
+    });
+  }
+
+  media?.addEventListener('change', () => {
+    const current = normalizeMode(document.documentElement.dataset.themeMode);
+    if (current === 'system') {
+      applyTheme('system', false);
+    }
+  });
+
+  initThemeSwitchers();
+</script>
