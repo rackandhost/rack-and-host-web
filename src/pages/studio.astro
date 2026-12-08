@@ -1,0 +1,354 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UnitHeader from '../components/UnitHeader.astro';
+
+const principles = [
+  {
+    name: 'Simple over sprawling',
+    copy: 'Every feature has to earn its place. We would rather ship fewer things and polish them than pile up settings nobody asked for.',
+  },
+  {
+    name: 'Designed on purpose',
+    copy: 'Interfaces, docs and defaults get the same attention as the code underneath. Developer experience and user experience are the same job.',
+  },
+  {
+    name: 'Open source by default',
+    copy: 'Read the code, run it, fork it, and tell us where we got it wrong. Issues and pull requests are how the product gets better.',
+  },
+  {
+    name: 'Yours to own',
+    copy: "Your configuration and your data stay on your hardware. No accounts we don't need, no tracking we can't justify.",
+  },
+  {
+    name: 'Real problems first',
+    copy: 'We start from something that bugs us in our own setups, not from a market slide.',
+  },
+  {
+    name: 'Built in the open',
+    copy: "Releases, decisions and the occasional mistake get written up. Progress is more useful when it's shared.",
+  },
+];
+
+const nameParts = [
+  {
+    word: 'Rack',
+    copy: 'Where the hardware lives. Modular, one unit at a time, built to be added to.',
+  },
+  {
+    word: '&',
+    copy: 'Us. The care that turns infrastructure into something pleasant to live with.',
+    accent: true,
+  },
+  {
+    word: 'Host',
+    copy: 'Where your software runs. Ideally on hardware you control.',
+  },
+];
+---
+
+<BaseLayout
+  title="Rack&Host — Studio"
+  description="Rack&Host is an independent software studio building products, developer tools and software for the self-hosting ecosystem."
+>
+  <section class="hero-grid studio-hero" aria-labelledby="studio-title">
+    <div class="wrap studio-hero-inner">
+      <p class="eyebrow">
+        <span class="eyebrow-led" aria-hidden="true"></span>
+        Studio
+      </p>
+      <h1 id="studio-title" class="studio-title">
+        A small studio for software we would actually use.
+      </h1>
+      <p class="studio-lead">
+        Rack&amp;Host is an independent software studio. We build products, developer tools and
+        software for the self-hosting ecosystem, and only things we want to run ourselves.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap studio-section" aria-labelledby="s1">
+    <UnitHeader code="U01" label="Why we exist" />
+    <div class="editorial-split studio-split">
+      <h2 id="s1" class="type-h2 studio-heading">Developers first, then a studio.</h2>
+      <div class="studio-copy">
+        <p>
+          We are a product studio, not an agency. What drives us is a simple belief: the software
+          running in your home, your lab or your small server should be as considered as anything
+          you would pay for.
+        </p>
+        <p>
+          Mando was the first product out of the studio. It won't be the last, but each one has to
+          be worth the time it asks of you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="philosophy" class="wrap studio-section" aria-labelledby="s2">
+    <UnitHeader code="U02" label="Philosophy · six principles" />
+    <div class="editorial-split studio-split">
+      <h2 id="s2" class="type-h2 studio-heading">
+        How we decide what to build, and what to leave out.
+      </h2>
+      <ol class="principles">
+        {
+          principles.map((principle, index) => (
+            <li class="pr4">
+              <span class="principle-num">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{principle.name}</h3>
+              <p>{principle.copy}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap studio-section" aria-labelledby="s3">
+    <UnitHeader code="U03" label="The name" />
+    <h2 id="s3" class="type-h2 name-heading">Rack, host, and the part in between.</h2>
+    <div class="name-grid">
+      {
+        nameParts.map((part) => (
+          <div class="name-cell">
+            <p class:list={['name-word', { 'accent-ink': part.accent }]}>{part.word}</p>
+            <p class="name-copy">{part.copy}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap studio-section" aria-labelledby="s4">
+    <UnitHeader code="U04" label="Craft & open source" />
+    <div class="editorial-split studio-split">
+      <h2 id="s4" class="type-h2 studio-heading">Polish is a feature. So is the source code.</h2>
+      <div class="studio-copy">
+        <p>
+          We sweat the parts people usually skip: empty states, docs, the upgrade path, the
+          keyboard shortcut you only find on day ten. Accessibility is part of done, not a later
+          ticket.
+        </p>
+        <p>
+          Our products are open source. Mando is GPL-3.0 and developed in public on GitHub, where
+          issues and pull requests shape what comes next.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap studio-section studio-contact" aria-labelledby="s5">
+    <UnitHeader code="U05" label="Contact" />
+    <div class="editorial-split contact-split">
+      <h2 id="s5" class="contact-title">
+        Say hello. <span class="accent-ink">We read everything.</span>
+      </h2>
+      <div>
+        <p class="contact-copy">
+          Bugs and feature ideas are best as <a
+            class="inline-link"
+            href="https://github.com/rackandhost"
+            target="_blank"
+            rel="noopener noreferrer">GitHub issues</a
+          >. Anything else, including press, write to us.
+        </p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="mailto:hello@rackandhost.com">hello@rackandhost.com</a>
+          <a class="btn btn-secondary" href="/press">Press kit</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .studio-hero {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .studio-hero-inner {
+    padding-top: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .studio-title {
+    max-width: 18ch;
+    margin: 20px 0 0;
+    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .studio-lead {
+    max-width: 58ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+  }
+
+  .studio-section {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  .studio-split,
+  .contact-split {
+    margin-top: 40px;
+  }
+
+  .studio-heading {
+    max-width: 16ch;
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.08;
+  }
+
+  .studio-copy p {
+    max-width: 62ch;
+    margin: 0 0 18px;
+    color: var(--text-2);
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  .studio-copy p:last-child {
+    margin-bottom: 0;
+  }
+
+  .principles {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .principles .pr4 {
+    border-top: 1px solid var(--line);
+  }
+
+  .principle-num {
+    color: var(--accent-ink);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .principles h3 {
+    margin: 0;
+    font: 700 clamp(20px, 1.8vw, 24px) / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .principles p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .name-heading {
+    max-width: 18ch;
+    margin: 40px 0 0;
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.08;
+  }
+
+  .name-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 32px;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .name-cell {
+    padding: 28px 28px 32px 0;
+  }
+
+  .name-cell + .name-cell {
+    padding-left: 28px;
+    border-left: 1px solid var(--line);
+  }
+
+  .name-word {
+    margin: 0;
+    font: 450 56px / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .name-copy {
+    margin: 14px 0 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .accent-ink {
+    color: var(--accent-ink);
+  }
+
+  .studio-contact {
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  .contact-split {
+    align-items: end;
+  }
+
+  .contact-title {
+    max-width: 14ch;
+    margin: 0;
+    font: 800 clamp(32px, 4vw, 54px) / 1.04 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+
+  .contact-copy {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--text-2);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .inline-link {
+    color: var(--accent-ink);
+    text-underline-offset: 3px;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 719px) {
+    .name-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .name-cell {
+      padding-left: 0;
+    }
+
+    .name-cell + .name-cell {
+      padding-left: 0;
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+</style>

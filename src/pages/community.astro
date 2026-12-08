@@ -1,0 +1,348 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UnitHeader from '../components/UnitHeader.astro';
+
+const ways = [
+  {
+    label: 'Use',
+    title: 'Try Mando',
+    copy: 'One Docker image or the Kustomize base on Kubernetes, and your dashboard is up.',
+    handle: 'getmando.rackandhost.com',
+    href: 'https://getmando.rackandhost.com',
+    external: true,
+  },
+  {
+    label: 'Contribute',
+    title: 'Send a pull request',
+    copy: 'Code, docs, translations, themes. Read the README, pick something and say hi in the issue first.',
+    handle: 'github.com/rackandhost',
+    href: 'https://github.com/rackandhost',
+    external: true,
+  },
+  {
+    label: 'Report',
+    title: 'File an issue',
+    copy: 'Found a bug or something confusing? A clear issue is one of the most useful things you can give us.',
+    handle: 'getmando / issues',
+    href: 'https://github.com/rackandhost/getmando/issues',
+    external: true,
+  },
+  {
+    label: 'Feedback',
+    title: 'Tell us what you think',
+    copy: 'Ideas, rough edges, what your dashboard looks like. Feedback shapes the roadmap.',
+    handle: 'getmando / issues',
+    href: 'https://github.com/rackandhost/getmando/issues',
+    external: true,
+  },
+  {
+    label: 'Support',
+    title: 'Buy us a coffee',
+    copy: 'No investors, no ads. If our software saves you time, this keeps the studio independent.',
+    handle: 'buymeacoffee.com/rackandhost',
+    href: 'https://www.buymeacoffee.com/rackandhost',
+    external: true,
+  },
+  {
+    label: 'Follow',
+    title: 'Subscribe to the journal',
+    copy: 'Releases and longer write-ups in your RSS reader. No email required.',
+    handle: '/rss.xml',
+    href: '/rss.xml',
+    external: false,
+  },
+];
+
+const channels = [
+  {
+    name: 'GitHub',
+    text: 'Source, issues and releases for every product.',
+    handle: 'rackandhost',
+    href: 'https://github.com/rackandhost',
+    external: true,
+  },
+  {
+    name: 'Journal RSS',
+    text: 'Every update, in any feed reader.',
+    handle: '/rss.xml',
+    href: '/rss.xml',
+    external: false,
+  },
+  {
+    name: 'Buy Me a Coffee',
+    text: 'Support independent development.',
+    handle: 'rackandhost',
+    href: 'https://www.buymeacoffee.com/rackandhost',
+    external: true,
+  },
+];
+---
+
+<BaseLayout
+  title="Rack&Host — Community"
+  description="Everything Rack&Host makes is open source. Here is how to use it, improve it and keep it independent."
+>
+  <section class="hero-grid community-hero" aria-labelledby="community-title">
+    <div class="wrap community-hero-inner">
+      <p class="eyebrow">
+        <span class="eyebrow-led" aria-hidden="true"></span>
+        Community
+      </p>
+      <h1 id="community-title" class="community-title">Pull up a chair. Bring a patch.</h1>
+      <p class="community-lead">
+        Everything we make is open source, and most of what we learn gets shared. Here is how to
+        use it, improve it and keep it independent.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap community-section" aria-labelledby="c1">
+    <UnitHeader code="U01" label="Ways in" id="c1" />
+    <ol class="ways">
+      {
+        ways.map((way, index) => (
+          <li>
+            <a
+              class="way"
+              href={way.href}
+              target={way.external ? '_blank' : undefined}
+              rel={way.external ? 'noopener noreferrer' : undefined}
+            >
+              <span class="way-num">{String(index + 1).padStart(2, '0')}</span>
+              <span class="way-label">{way.label}</span>
+              <span>
+                <span class="way-title">{way.title}</span>
+                <span class="way-copy">{way.copy}</span>
+              </span>
+              <span class="way-handle">
+                {way.handle} <span aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap community-section community-channels" aria-labelledby="c2">
+    <UnitHeader code="U02" label="Channels" meta={`${channels.length} live`} led="live" />
+    <div class="editorial-split channels-split">
+      <div>
+        <h2 id="c2" class="type-h2 channels-title">Where to find us</h2>
+        <p class="channels-copy">New channels show up here once they are real, not before.</p>
+      </div>
+      <ul class="channels">
+        {
+          channels.map((channel) => (
+            <li>
+              <a
+                class="channel"
+                href={channel.href}
+                target={channel.external ? '_blank' : undefined}
+                rel={channel.external ? 'noopener noreferrer' : undefined}
+              >
+                <span class="channel-name">{channel.name}</span>
+                <span class="channel-copy">{channel.text}</span>
+                <span class="channel-handle">
+                  {channel.handle} <span aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .community-hero {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .community-hero-inner {
+    padding-top: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .community-title {
+    max-width: 18ch;
+    margin: 20px 0 0;
+    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .community-lead {
+    max-width: 58ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+  }
+
+  .community-section {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  .community-channels {
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  .ways {
+    margin: 32px 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .ways li {
+    border-top: 1px solid var(--line);
+  }
+
+  .way {
+    display: grid;
+    grid-template-columns: 56px 120px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: baseline;
+    padding: 26px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .way-num {
+    color: var(--accent-ink);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .way-label {
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .way-title {
+    display: block;
+    font: 700 22px / 1.2 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .way-copy {
+    display: block;
+    max-width: 54ch;
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .way-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font: 500 13px / 1.35 var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .way:hover .way-title {
+    color: var(--accent-ink);
+  }
+
+  .channels-split {
+    margin-top: 40px;
+  }
+
+  .channels-title {
+    max-width: 14ch;
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.08;
+  }
+
+  .channels-copy {
+    max-width: 40ch;
+    margin: 18px 0 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .channels {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .channels li {
+    border-top: 1px solid var(--line);
+  }
+
+  .channel {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: baseline;
+    padding: 22px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .channel-name {
+    font: 700 20px / 1.2 var(--font-display);
+  }
+
+  .channel-copy {
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .channel-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-ink);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .channel:hover .channel-name {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 1023px) {
+    .way {
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 8px 16px;
+    }
+
+    .way > span:nth-child(n + 2) {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .channel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+</style>

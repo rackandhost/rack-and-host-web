@@ -78,7 +78,7 @@
 
 ## Phase 2: Content Collections, Interactive Rack, Home & Products
 
-- [ ] **T06: Define Astro Content Collections (`products` and `journal`) and initial entries**
+- [x] **T06: Define Astro Content Collections (`products` and `journal`) and initial entries**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `source-driven-development`, `incremental-implementation`
   - **Depends on:** `CP1`
@@ -89,7 +89,7 @@
   - **Verify:** `mise run check`
   - **Handoff:** `Gemini` → `T07`, `T08`
 
-- [ ] **T07: Implement interactive Rack island (`Rack.tsx`)**
+- [x] **T07: Implement interactive Rack island (`Rack.tsx`)**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `accessibility-engineering`, `incremental-implementation`
   - **Depends on:** `T06`
@@ -100,7 +100,7 @@
   - **Verify:** `mise run check && mise run lint`
   - **Handoff:** `Gemini` → `T08`
 
-- [ ] **T08: Implement Home (`/`) and Products (`/products`) pages**
+- [x] **T08: Implement Home (`/`) and Products (`/products`) pages**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `incremental-implementation`
   - **Depends on:** `T07`
@@ -115,7 +115,7 @@
 
 ## Phase 3: Journal, Studio, Community, Press, 404 & Feeds
 
-- [ ] **T09: Implement Journal (`/journal`), Article (`/journal/[slug]`), and RSS (`/rss.xml`)**
+- [x] **T09: Implement Journal (`/journal`), Article (`/journal/[slug]`), and RSS (`/rss.xml`)**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `source-driven-development`, `frontend-ui-engineering`, `incremental-implementation`
   - **Depends on:** `T06`, `T08`
@@ -126,7 +126,7 @@
   - **Verify:** `mise run check && mise run build`
   - **Handoff:** Orchestrator → `T10`–`T12`
 
-- [ ] **T10: Implement Studio (`/studio`) page**
+- [x] **T10: Implement Studio (`/studio`) page**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `incremental-implementation`
   - **Depends on:** `CP1`
@@ -137,7 +137,7 @@
   - **Verify:** `mise run check && mise run build`
   - **Handoff:** Orchestrator → `CP2`
 
-- [ ] **T11: Implement Community (`/community`) page**
+- [x] **T11: Implement Community (`/community`) page**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `incremental-implementation`
   - **Depends on:** `CP1`
@@ -148,7 +148,7 @@
   - **Verify:** `mise run check && mise run build`
   - **Handoff:** Orchestrator → `CP2`
 
-- [ ] **T12: Implement Press Kit (`/press`) and 404 (`/404`) pages + copyable bios**
+- [x] **T12: Implement Press Kit (`/press`) and 404 (`/404`) pages + copyable bios**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `accessibility-engineering`, `incremental-implementation`
   - **Depends on:** `CP1`, `T03`
@@ -159,7 +159,7 @@
   - **Verify:** `mise run check && mise run build`
   - **Handoff:** Orchestrator (`hydrogen`) → `CP2`
 
-- [ ] **CP2: Checkpoint Full Pages, Feeds & Visual Parity**
+- [x] **CP2: Checkpoint Full Pages, Feeds & Visual Parity**
   - **Role / Model:** Orchestrator (`hydrogen` validation → `Gemini` approval)
   - **Skills:** `code-review-and-quality`
   - **Depends on:** `T08`, `T09`, `T10`, `T11`, `T12`

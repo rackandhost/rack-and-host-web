@@ -1,0 +1,237 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const primaryUnit = products[0];
+const primaryCode = primaryUnit?.data.unitId ?? 'UNIT-01';
+const primaryLabel = primaryUnit
+  ? `${primaryUnit.data.name.toUpperCase()} ${primaryUnit.data.version}`
+  : 'MANDO v3.0.0';
+---
+
+<BaseLayout
+  title="Rack&Host — Page not found"
+  description="This unit isn't in the rack. The page you were looking for has moved or never existed."
+  noindex
+>
+  <section class="hero-grid notfound-hero" aria-labelledby="notfound-title">
+    <div class="wrap hero-g notfound-inner">
+      <div>
+        <p class="eyebrow">Error 404</p>
+        <h1 id="notfound-title" class="notfound-title">This unit isn't in the rack.</h1>
+        <p class="notfound-copy">
+          The page you were looking for has moved or never existed. Everything that is real is one
+          click away.
+        </p>
+        <div class="notfound-actions">
+          <a class="btn btn-primary" href="/">Back to the rack</a>
+          <a class="btn btn-secondary" href="/products">Products</a>
+          <a class="btn btn-secondary" href="/journal">Journal</a>
+        </div>
+      </div>
+
+      <div class="nf-rack" aria-hidden="true">
+        <div class="nf-readout">
+          <span class="nf-prompt">&gt;</span>
+          <span class="nf-readout-text">UNIT-404  NOT FOUND · SLOT EMPTY</span>
+          <span class="nf-caret"></span>
+        </div>
+
+        <div class="nf-unit">
+          <span class="nf-led"></span>
+          <span class="nf-code">{primaryCode}</span>
+          <span class="nf-vent"></span>
+          <span class="nf-value">{primaryLabel}</span>
+        </div>
+
+        <div class="nf-unit nf-unit--empty">
+          <span class="nf-led nf-led--off"></span>
+          <span class="nf-code">UNIT-02</span>
+          <span class="nf-vent"></span>
+          <span class="nf-value"></span>
+        </div>
+
+        <div class="nf-unit nf-unit--error">
+          <span class="nf-led nf-led--warn"></span>
+          <span class="nf-code">UNIT-404</span>
+          <span class="nf-vent"></span>
+          <span class="nf-value nf-value--warn">NO SIGNAL</span>
+        </div>
+
+        <div class="nf-unit nf-unit--empty">
+          <span class="nf-led nf-led--off"></span>
+          <span class="nf-code">UNIT-03</span>
+          <span class="nf-vent"></span>
+          <span class="nf-value"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound-hero {
+    padding-block: clamp(64px, 9vw, 128px);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .notfound-title {
+    max-width: 16ch;
+    margin: 20px 0 0;
+    font: 800 clamp(44px, 6vw, 84px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .notfound-copy {
+    max-width: 46ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .nf-rack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px clamp(20px, 3vw, 34px);
+    border: 1px solid #26272a;
+    border-radius: 10px;
+    background: #0b0b0c;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      var(--shadow);
+  }
+
+  .nf-readout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    margin-bottom: 6px;
+    padding: 0 12px;
+    overflow: hidden;
+    border: 1px solid #1e1f22;
+    border-radius: 4px;
+    background: #050506;
+    color: var(--accent);
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .nf-prompt,
+  .nf-caret {
+    flex: none;
+  }
+
+  .nf-readout-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nf-caret {
+    width: 6px;
+    height: 12px;
+    background: var(--accent);
+    animation: nf-caret 1.1s steps(1) infinite;
+  }
+
+  @keyframes nf-caret {
+    0%,
+    49% {
+      opacity: 1;
+    }
+
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .nf-unit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 52px;
+    padding: 0 18px;
+    border: 1px solid #222326;
+    border-radius: 6px;
+    background: #111214;
+  }
+
+  .nf-unit--error {
+    border-color: #3c3d42;
+    background: #1c1d20;
+  }
+
+  .nf-led {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(24, 253, 196, 0.55);
+  }
+
+  .nf-led--off {
+    background: #26272a;
+    box-shadow: inset 0 0 0 1px #34353a;
+  }
+
+  .nf-led--warn {
+    background: var(--status-warn);
+    box-shadow: none;
+  }
+
+  .nf-code {
+    color: #8c8c8c;
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .nf-unit--error .nf-code {
+    color: #ededed;
+  }
+
+  .nf-vent {
+    flex: 1;
+    min-width: 12px;
+    height: 12px;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1.2px, transparent 1.6px);
+    background-size: 7px 7px;
+  }
+
+  .nf-value {
+    color: #4a4a4f;
+    font: 500 11px / 1 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .nf-value--warn {
+    color: #9a9a9a;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-caret {
+      animation: none;
+    }
+  }
+</style>
