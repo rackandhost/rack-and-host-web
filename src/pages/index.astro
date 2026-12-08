@@ -1,0 +1,723 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Rack from '../components/Rack.tsx';
+import UnitHeader from '../components/UnitHeader.astro';
+
+const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const rackProducts = products.map(({ data }) => ({
+  unitId: data.unitId,
+  slot: data.slot,
+  name: data.name,
+  version: data.version,
+  status: data.status,
+  license: data.license,
+  accent: data.accent,
+  href: data.href,
+}));
+
+const recentPosts = (await getCollection('journal', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const featured = products[0];
+
+const shortDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const principles = [
+  { name: 'Simple over sprawling', copy: 'Every feature has to earn its place.' },
+  { name: 'Open source by default', copy: 'Read it, run it, fork it, improve it.' },
+  { name: 'Yours to own', copy: 'Your config and your data stay on your hardware.' },
+];
+
+const followLinks = [
+  {
+    label: '01 · Source',
+    title: 'Watch and contribute',
+    copy: 'Star the repos, open issues, send pull requests.',
+    href: 'https://github.com/rackandhost',
+    cta: 'github.com/rackandhost',
+    external: true,
+  },
+  {
+    label: '02 · Journal',
+    title: 'Subscribe to the journal',
+    copy: 'Releases and longer write-ups, in your reader. No email needed.',
+    href: '/rss.xml',
+    cta: 'RSS feed',
+    external: false,
+  },
+  {
+    label: '03 · Support',
+    title: 'Support the studio',
+    copy: 'Independent and funded by people who use what we make.',
+    href: 'https://www.buymeacoffee.com/rackandhost',
+    cta: 'Buy Me a Coffee',
+    external: true,
+  },
+];
+---
+
+<BaseLayout
+  title="Rack&Host — Tools for a digital world of your own"
+  description="Rack&Host is a small, independent studio building open-source products, developer tools and software for the self-hosting ecosystem."
+  onlineUnits={products.length}
+>
+  <section class="hero-grid home-hero" aria-labelledby="home-title">
+    <div class="wrap hero-g home-hero-inner">
+      <div>
+        <p class="eyebrow">
+          <span class="led-dot led-live eyebrow-led" aria-hidden="true"></span>
+          Independent software studio
+        </p>
+        <h1 id="home-title" class="home-title">Tools for a digital world of your own.</h1>
+        <p class="home-lead">
+          Rack&amp;Host is a small, independent studio building open-source products, developer
+          tools and software for the self-hosting ecosystem. We build what we want to use
+          ourselves, then share it.
+        </p>
+        <div class="home-actions">
+          <a class="btn btn-primary" href="#unit-01">Meet Mando, UNIT-01</a>
+          <a class="btn btn-secondary" href="#follow">Follow the work</a>
+        </div>
+      </div>
+      <div class="home-rack">
+        <Rack client:load products={rackProducts} slots={5} />
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section id="unit-01" class="wrap home-section" aria-labelledby="u1">
+        <UnitHeader
+          code="U01"
+          label="Unit-01 · Featured product"
+          id="u1"
+          meta={featured.data.status}
+          led="live"
+        />
+        <div class="unit-feature">
+          <div>
+            <div class="unit-ident">
+              <Image
+                class="unit-logo"
+                src={featured.data.logo}
+                alt={`${featured.data.name} logo`}
+                width={52}
+                height={52}
+              />
+              <div>
+                <p class="unit-name">{featured.data.name}</p>
+                <p class="unit-domain">{featured.data.domain}</p>
+              </div>
+            </div>
+            <h2 class="type-h2 unit-headline">{featured.data.headline}</h2>
+            <p class="type-body unit-summary">{featured.data.summary}</p>
+            <dl class="unit-specs">
+              <div>
+                <dt>Latest</dt>
+                <dd>{featured.data.version} · {shortDate.format(featured.data.releaseDate)}</dd>
+              </div>
+              <div>
+                <dt>License</dt>
+                <dd>{featured.data.license}</dd>
+              </div>
+              <div>
+                <dt>Runs on</dt>
+                <dd>{featured.data.runsOn}</dd>
+              </div>
+            </dl>
+            <div class="unit-actions">
+              <a
+                class="btn unit-cta"
+                href={featured.data.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={`--unit-accent: ${featured.data.accent}; --unit-ink: ${featured.data.accentInk};`}
+              >
+                Explore {featured.data.name} ↗
+              </a>
+              <a class="unit-link" href="/products#unit-01">Full unit details →</a>
+            </div>
+          </div>
+          <figure class="unit-figure">
+            <div class="unit-shot">
+              <div class="unit-chrome" aria-hidden="true">
+                <span class="unit-chrome-dot" />
+                <span class="unit-chrome-dot" />
+                <span class="unit-chrome-url">{featured.data.domain}</span>
+              </div>
+              <Image
+                src={featured.data.heroScreenshot}
+                alt={featured.data.heroScreenshotAlt}
+                width={1600}
+                loading="lazy"
+              />
+            </div>
+            <figcaption>{featured.data.screenshotCaption}</figcaption>
+          </figure>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap home-section" aria-labelledby="how">
+    <UnitHeader code="U02" label="How we build" />
+    <div class="editorial-split how-build">
+      <div>
+        <h2 id="how" class="type-h2 how-title">
+          We build what we want on our own servers, and keep it small enough to care for.
+        </h2>
+        <a class="text-link" href="/studio#philosophy">
+          Our full philosophy <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ol class="principles">
+        {
+          principles.map((principle, index) => (
+            <li class="pr4">
+              <span class="principle-num">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{principle.name}</h3>
+              <p>{principle.copy}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap home-section" aria-labelledby="upd">
+    <UnitHeader code="U03" label="From the workbench" />
+    <div class="section-heading">
+      <h2 id="upd" class="type-h2">Recent updates</h2>
+      <a class="text-link" href="/journal">All updates <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="update-list">
+      {
+        recentPosts.map((post) => (
+          <a class="update-row" href={`/journal/${post.id}`}>
+            <span class="update-date">{shortDate.format(post.data.pubDate)}</span>
+            <span class="update-tag">
+              <span
+                class="update-dot"
+                style={`background: ${post.data.productAccent ?? 'var(--accent)'};`}
+                aria-hidden="true"
+              />
+              {post.data.tag}
+            </span>
+            <span class="update-title">{post.data.title}</span>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        ))
+      }
+      {recentPosts.length === 0 && <p class="type-body muted">No updates yet.</p>}
+    </div>
+  </section>
+
+  <section id="follow" class="wrap home-section home-follow" aria-labelledby="fol">
+    <UnitHeader code="U04" label="Follow the work" led="live" />
+    <div class="editorial-split follow-head">
+      <h2 id="fol" class="follow-title">
+        Mando is the first unit in the rack. <span class="accent-ink">Stick around.</span>
+      </h2>
+      <p class="follow-copy">
+        No launch countdowns, no inbox spam. Watch the code, read the journal, or chip in to keep
+        independent software going.
+      </p>
+    </div>
+    <div class="follow-grid">
+      {
+        followLinks.map((link) => (
+          <a
+            class="follow-card"
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            <span class="follow-label">{link.label}</span>
+            <span class="follow-card-title">{link.title}</span>
+            <span class="follow-card-copy">{link.copy}</span>
+            <span class="follow-cta">
+              {link.cta} <span aria-hidden="true">↗</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-hero {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .home-hero-inner {
+    padding-top: clamp(48px, 7vw, 104px);
+    padding-bottom: clamp(56px, 8vw, 112px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-led {
+    width: 9px;
+    height: 9px;
+    box-shadow:
+      0 0 0 2px var(--led-ring),
+      0 0 10px rgba(24, 253, 196, 0.6);
+  }
+
+  .home-title {
+    max-width: 15ch;
+    margin: 22px 0 0;
+    font: 800 clamp(46px, 6.6vw, 92px) / 0.98 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .home-lead {
+    max-width: 54ch;
+    margin: 28px 0 0;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+  }
+
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 34px;
+  }
+
+  .home-rack {
+    min-width: 0;
+  }
+
+  .home-section {
+    padding-top: clamp(64px, 8vw, 112px);
+  }
+
+  .home-follow {
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  /* Featured unit */
+  .unit-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+    margin-top: 36px;
+  }
+
+  .unit-ident {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .unit-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+  }
+
+  .unit-name {
+    margin: 0;
+    font: 800 28px / 1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .unit-domain {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font: 400 13px / 1 var(--font-mono);
+  }
+
+  .unit-headline {
+    max-width: 18ch;
+    margin: 28px 0 0;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.06;
+  }
+
+  .unit-summary {
+    max-width: 50ch;
+    margin: 16px 0 0;
+    color: var(--text-2);
+  }
+
+  .unit-specs {
+    margin: 28px 0 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .unit-specs > div {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .unit-specs dt {
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .unit-specs dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+  }
+
+  .unit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 28px;
+  }
+
+  .unit-cta {
+    min-height: 48px;
+    background: var(--unit-accent);
+    color: var(--unit-ink);
+  }
+
+  .unit-cta:hover {
+    opacity: 0.9;
+  }
+
+  .unit-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-ink);
+    font: 500 14px / 1 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .unit-link:hover {
+    text-decoration: underline;
+  }
+
+  .unit-figure {
+    margin: 0;
+  }
+
+  .unit-shot {
+    overflow: hidden;
+    border: 1px solid rgba(205, 214, 244, 0.16);
+    border-radius: 12px;
+    background: #1e1e2e;
+    box-shadow: var(--shadow);
+  }
+
+  .unit-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(205, 214, 244, 0.1);
+  }
+
+  .unit-chrome-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #45475a;
+  }
+
+  .unit-chrome-url {
+    margin-left: 8px;
+    color: #a6adc8;
+    font: 400 12px / 1 var(--font-mono);
+  }
+
+  .unit-shot img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .unit-figure figcaption {
+    margin-top: 10px;
+    color: var(--text-3);
+    font: 400 12px / 1.5 var(--font-mono);
+  }
+
+  /* How we build */
+  .how-build {
+    margin-top: 40px;
+  }
+
+  .how-title {
+    max-width: 16ch;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.08;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 20px;
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+  }
+
+  .principles {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .principles .pr4 {
+    border-top: 1px solid var(--line);
+  }
+
+  .principle-num {
+    color: var(--accent-ink);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .principles h3 {
+    margin: 0;
+    font: 700 clamp(22px, 2vw, 28px) / 1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .principles p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  /* Recent updates */
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 36px 0 20px;
+  }
+
+  .section-heading .text-link {
+    margin-top: 0;
+  }
+
+  .update-list {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .update-row {
+    display: grid;
+    grid-template-columns: 140px 190px minmax(0, 1fr) 24px;
+    gap: 20px;
+    align-items: center;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .update-date {
+    color: var(--text-3);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .update-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .update-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .update-title {
+    font: 700 19px / 1.3 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .update-row svg {
+    color: var(--text-3);
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .update-row:hover svg {
+    color: var(--accent-ink);
+  }
+
+  .muted {
+    color: var(--text-2);
+  }
+
+  /* Follow */
+  .follow-head {
+    margin-top: 40px;
+    align-items: end;
+  }
+
+  .follow-title {
+    max-width: 16ch;
+    margin: 0;
+    font: 800 clamp(34px, 4.4vw, 60px) / 1.02 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+
+  .accent-ink {
+    color: var(--accent-ink);
+  }
+
+  .follow-copy {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--text-2);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .follow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 44px;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .follow-card {
+    display: block;
+    padding: 28px 28px 32px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .follow-card + .follow-card {
+    border-left: 1px solid var(--line);
+  }
+
+  .follow-card:first-child {
+    padding-left: 0;
+  }
+
+  .follow-label {
+    display: block;
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .follow-card-title {
+    display: block;
+    margin-top: 22px;
+    font: 700 24px / 1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .follow-card-copy {
+    display: block;
+    margin-top: 10px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .follow-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    color: var(--accent-ink);
+    font: 500 13px / 1 var(--font-mono);
+  }
+
+  .follow-card:hover .follow-label {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 1023px) {
+    .unit-feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .follow-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .follow-card {
+      padding-left: 0;
+    }
+
+    .follow-card + .follow-card {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .update-row {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      gap: 6px 12px;
+    }
+
+    .update-row > * {
+      grid-column: 1;
+    }
+
+    .update-row svg {
+      grid-row: 1 / span 3;
+      grid-column: 2;
+      align-self: center;
+    }
+  }
+</style>
