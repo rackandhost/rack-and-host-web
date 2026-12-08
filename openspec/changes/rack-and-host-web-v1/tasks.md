@@ -170,7 +170,7 @@
 
 ## Phase 4: Automated Testing & Accessibility
 
-- [ ] **T13: Write unit & component tests for Content Collections, Rack island, and RSS**
+- [x] **T13: Write unit & component tests for Content Collections, Rack island, and RSS**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `test-driven-development`, `accessibility-engineering`
   - **Depends on:** `CP2`
@@ -181,7 +181,7 @@
   - **Verify:** `mise run test`
   - **Handoff:** `Gemini` → `T14`
 
-- [ ] **T14: Add route, accessibility, and theme persistence E2E smoke checks**
+- [x] **T14: Add route, accessibility, and theme persistence E2E smoke checks**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `test-driven-development`, `accessibility-engineering`
   - **Depends on:** `T13`
@@ -196,7 +196,7 @@
 
 ## Phase 5: GLM Security Audit & Final V1 Closure
 
-- [ ] **T15: Full Security Audit (`GLM`)**
+- [x] **T15: Full Security Audit (`GLM`)**
   - **Role / Model:** Security Auditor (`GLM`)
   - **Skills:** `security-and-hardening`
   - **Depends on:** `T14`
@@ -207,7 +207,7 @@
   - **Verify:** `mise run security:audit && mise run security:secrets`
   - **Handoff:** `Gemini` (if remediations needed) or Orchestrator → `CP3`
 
-- [ ] **CP3: Checkpoint Security Approval**
+- [x] **CP3: Checkpoint Security Approval**
   - **Role / Model:** Security Auditor (`GLM`) → Orchestrator (`Gemini`)
   - **Skills:** `code-review-and-quality`
   - **Depends on:** `T15`
