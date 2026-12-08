@@ -42,8 +42,30 @@ const validProduct = {
   logo: 'mando-logo.png',
   heroScreenshot: 'mando-v3-dashboard-mocha.jpg',
   heroScreenshotAlt: 'The Mando v3 dashboard in the Catppuccin Mocha theme',
-  screenshots: [{ image: 'mando-v3-dark.jpg', alt: 'Mando v3 in the Dark theme' }],
+  heroScreenshotId: 'mocha',
+  heroScreenshotLabel: 'Mocha',
+  heroScreenshotDotColor: '#CBA6F7',
+  heroScreenshotDotBorder: 'rgba(17, 17, 27, 0.25)',
+  heroScreenshotCaption: 'Real screenshots · Mando v3 · Dashboard · Sidebar · Catppuccin Mocha',
+  screenshots: [
+    {
+      id: 'dark',
+      label: 'Dark',
+      dotColor: '#1F2335',
+      dotBorder: 'rgba(205, 214, 244, 0.35)',
+      caption: 'Real screenshots · Mando v3 · Dashboard · Dark theme',
+      image: 'mando-v3-dark.jpg',
+      alt: 'Mando v3 in the Dark theme',
+    },
+  ],
   screenshotCaption: 'Mando v3 · Mocha, Dark, Light and the configurator',
+  highlights: [
+    {
+      code: '01 · Layout',
+      title: 'Sidebar or top bar',
+      copy: 'Both layouts ship in v3 and adapt to tablet and phone.',
+    },
+  ],
 };
 
 const validJournalEntry = {
@@ -72,8 +94,15 @@ describe('products collection', () => {
       license: 'GPL-3.0',
       accent: '#CBA6F7',
       href: 'https://getmando.rackandhost.com',
+      heroScreenshotId: 'mocha',
     });
     expect(mandoEntry?.data.releaseDate).toBeInstanceOf(Date);
+    expect(mandoEntry?.data.screenshots.map((shot) => shot.id)).toEqual([
+      'dark',
+      'light',
+      'configurator',
+    ]);
+    expect(mandoEntry?.data.highlights).toHaveLength(3);
   });
 
   it('assigns every product a unique slot inside the five-bay rack', async () => {
@@ -101,6 +130,10 @@ describe('products collection', () => {
     expect(productsSchema.safeParse({ ...validProduct, unitId: 'UNIT-1' }).success).toBe(false);
     expect(productsSchema.safeParse({ ...validProduct, accent: '#CBA6F' }).success).toBe(false);
     expect(productsSchema.safeParse({ ...validProduct, status: 'Preview' }).success).toBe(false);
+    expect(productsSchema.safeParse({ ...validProduct, highlights: [] }).success).toBe(false);
+    expect(
+      productsSchema.safeParse({ ...validProduct, heroScreenshotDotColor: 'purple' }).success,
+    ).toBe(false);
   });
 });
 
@@ -127,20 +160,35 @@ describe('journal collection', () => {
     }
   });
 
-  it('defaults draft to false when the field is omitted', () => {
-    const result = journalSchema.safeParse(validJournalEntry);
+  it('defaults draft to false when the field is omitted and accepts valid toc entries', () => {
+    const result = journalSchema.safeParse({
+      ...validJournalEntry,
+      toc: [{ id: 'new', label: "What's new" }],
+      externalUrl: 'https://example.com/ignored',
+    });
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data).toMatchObject({ draft: false, category: 'updates' });
+      expect(result.data).toMatchObject({
+        draft: false,
+        category: 'updates',
+        toc: [{ id: 'new', label: "What's new" }],
+      });
+      expect('externalUrl' in (result.data as Record<string, unknown>)).toBe(false);
     }
   });
 
-  it('rejects entries missing required fields or using an unknown category', () => {
+  it('rejects entries missing required fields or using an unknown category or invalid toc id', () => {
     expect(journalSchema.safeParse({ ...validJournalEntry, title: undefined }).success).toBe(false);
     expect(journalSchema.safeParse({ ...validJournalEntry, pubDate: undefined }).success).toBe(
       false,
     );
     expect(journalSchema.safeParse({ ...validJournalEntry, category: 'news' }).success).toBe(false);
+    expect(
+      journalSchema.safeParse({
+        ...validJournalEntry,
+        toc: [{ id: 'Invalid ID!', label: 'Bad' }],
+      }).success,
+    ).toBe(false);
   });
 });

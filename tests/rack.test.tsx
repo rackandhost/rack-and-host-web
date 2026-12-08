@@ -44,7 +44,7 @@ describe('Rack slots', () => {
 
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
 
-    const online = screen.getByRole('link', { name: /UNIT-01: Mando v3\.0\.0/ });
+    const online = screen.getByRole('link', { name: /UNIT-01 Mando v3\.0\.0/ });
     expect(online).toHaveAttribute('href', 'https://getmando.rackandhost.com');
     expect(online).toHaveTextContent('UNIT-01');
     expect(online).toHaveTextContent('Mando');
@@ -68,7 +68,7 @@ describe('Rack slots', () => {
 
     expect(
       screen.getByRole('link', {
-        name: 'UNIT-01: Mando v3.0.0, Stable, GPL-3.0. Open the Mando website',
+        name: 'UNIT-01 Mando v3.0.0 GPL-3.0, Stable. Open the Mando website',
       }),
     ).toBeInTheDocument();
   });
@@ -88,7 +88,7 @@ describe('Rack readout', () => {
   it('shows the online unit while hovered and returns to the idle summary on leave', async () => {
     const user = userEvent.setup();
     const { readout } = renderRack();
-    const online = screen.getByRole('link', { name: /UNIT-01: Mando/ });
+    const online = screen.getByRole('link', { name: /UNIT-01 Mando/ });
 
     await user.hover(online);
     expect(readout.textContent).toBe(mandoReadout);
@@ -115,7 +115,7 @@ describe('Rack readout', () => {
 
   it('updates on keyboard focus and restores on blur', () => {
     const { readout } = renderRack();
-    const online = screen.getByRole('link', { name: /UNIT-01: Mando/ });
+    const online = screen.getByRole('link', { name: /UNIT-01 Mando/ });
 
     fireEvent.focus(online);
     expect(readout.textContent).toBe(mandoReadout);
@@ -131,7 +131,7 @@ describe('Rack readout', () => {
     const { readout } = renderRack();
 
     await user.tab();
-    expect(screen.getByRole('link', { name: /UNIT-01: Mando/ })).toHaveFocus();
+    expect(screen.getByRole('link', { name: /UNIT-01 Mando/ })).toHaveFocus();
     expect(readout.textContent).toBe(mandoReadout);
 
     await user.tab();
