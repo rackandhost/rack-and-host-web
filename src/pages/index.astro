@@ -1,9 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Rack from '../components/Rack.tsx';
 import UnitHeader from '../components/UnitHeader.astro';
+import MandoShowcase, { type ShowcaseScreenshot } from '../components/MandoShowcase.tsx';
 
 const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
 const rackProducts = products.map(({ data }) => ({
@@ -22,6 +23,80 @@ const recentPosts = (await getCollection('journal', ({ data }) => !data.draft))
   .slice(0, 3);
 
 const featured = products[0];
+
+const SHOT_META = [
+  {
+    id: 'dark',
+    label: 'Dark',
+    dotColor: '#1f2335',
+    dotBorder: 'rgba(205, 214, 244, 0.35)',
+    caption: 'Real screenshots · Mando v3 · Dashboard · Dark theme',
+  },
+  {
+    id: 'light',
+    label: 'Light',
+    dotColor: '#f5f6f8',
+    dotBorder: 'rgba(17, 17, 27, 0.25)',
+    caption: 'Real screenshots · Mando v3 · Dashboard · Light theme',
+  },
+  {
+    id: 'configurator',
+    label: 'Configurator',
+    dotColor: '#89b4fa',
+    caption: 'Real screenshots · Mando v3 · Visual configurator',
+  },
+];
+
+let showcaseData: {
+  logoSrc: string;
+  screenshots: ShowcaseScreenshot[];
+} | null = null;
+
+if (featured) {
+  const [logoImg, mochaImg, ...extraImgs] = await Promise.all([
+    getImage({ src: featured.data.logo, width: 104, height: 104, format: 'webp' }),
+    getImage({ src: featured.data.heroScreenshot, width: 1600, format: 'webp' }),
+    ...featured.data.screenshots.map((shot) =>
+      getImage({ src: shot.image, width: 1600, format: 'webp' }),
+    ),
+  ]);
+
+  const toDims = (attrs: Record<string, unknown>) => ({
+    width: typeof attrs.width === 'number' ? attrs.width : Number(attrs.width) || 1600,
+    height: typeof attrs.height === 'number' ? attrs.height : Number(attrs.height) || 1000,
+  });
+
+  showcaseData = {
+    logoSrc: logoImg.src,
+    screenshots: [
+      {
+        id: 'mocha',
+        label: 'Mocha',
+        dotColor: '#cba6f7',
+        dotBorder: 'rgba(17, 17, 27, 0.25)',
+        caption: 'Real screenshots · Mando v3 · Dashboard · Sidebar · Catppuccin Mocha',
+        src: mochaImg.src,
+        alt: featured.data.heroScreenshotAlt,
+        ...toDims(mochaImg.attributes),
+      },
+      ...featured.data.screenshots.map((shot, idx) => {
+        const meta = SHOT_META[idx] ?? {
+          id: `shot-${idx}`,
+          label: `View ${idx + 1}`,
+          dotColor: featured.data.accent,
+          caption: featured.data.screenshotCaption,
+        };
+        const img = extraImgs[idx];
+        return {
+          ...meta,
+          src: img.src,
+          alt: shot.alt,
+          ...toDims(img.attributes),
+        };
+      }),
+    ],
+  };
+}
 
 const shortDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -94,76 +169,29 @@ const followLinks = [
   </section>
 
   {
-    featured && (
+    featured && showcaseData && (
       <section id="unit-01" class="wrap home-section" aria-labelledby="u1">
-        <UnitHeader
-          code="U01"
-          label="Unit-01 · Featured product"
-          id="u1"
-          meta={featured.data.status}
-          led="live"
+        <UnitHeader code="U01" label="Unit-01 · Featured product" id="u1" led="live" />
+        <MandoShowcase
+          client:load
+          unitId={featured.data.unitId}
+          name={featured.data.name}
+          version={featured.data.version}
+          license={featured.data.license}
+          releaseIsoDate={featured.data.releaseDate.toISOString().slice(0, 10)}
+          headline={featured.data.headline}
+          summary={featured.data.summary}
+          accent={featured.data.accent}
+          accentInk={featured.data.accentInk}
+          href={featured.data.href}
+          repoHref={featured.data.repoHref}
+          docsHref={featured.data.docsHref}
+          releasesHref={featured.data.releasesHref}
+          containerImage={`${featured.data.containerImage}:latest`}
+          chromeUrl={`${featured.id}.home.lan`}
+          logoSrc={showcaseData.logoSrc}
+          screenshots={showcaseData.screenshots}
         />
-        <div class="unit-feature">
-          <div>
-            <div class="unit-ident">
-              <Image
-                class="unit-logo"
-                src={featured.data.logo}
-                alt={`${featured.data.name} logo`}
-                width={52}
-                height={52}
-              />
-              <div>
-                <p class="unit-name">{featured.data.name}</p>
-                <p class="unit-domain">{featured.data.domain}</p>
-              </div>
-            </div>
-            <h2 class="type-h2 unit-headline">{featured.data.headline}</h2>
-            <p class="type-body unit-summary">{featured.data.summary}</p>
-            <dl class="unit-specs">
-              <div>
-                <dt>Latest</dt>
-                <dd>{featured.data.version} · {shortDate.format(featured.data.releaseDate)}</dd>
-              </div>
-              <div>
-                <dt>License</dt>
-                <dd>{featured.data.license}</dd>
-              </div>
-              <div>
-                <dt>Runs on</dt>
-                <dd>{featured.data.runsOn}</dd>
-              </div>
-            </dl>
-            <div class="unit-actions">
-              <a
-                class="btn unit-cta"
-                href={featured.data.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={`--unit-accent: ${featured.data.accent}; --unit-ink: ${featured.data.accentInk};`}
-              >
-                Explore {featured.data.name} ↗
-              </a>
-              <a class="unit-link" href="/products#unit-01">Full unit details →</a>
-            </div>
-          </div>
-          <figure class="unit-figure">
-            <div class="unit-shot">
-              <div class="unit-chrome" aria-hidden="true">
-                <span class="unit-chrome-dot" />
-                <span class="unit-chrome-dot" />
-                <span class="unit-chrome-url">{featured.data.domain}</span>
-              </div>
-              <Image
-                src={featured.data.heroScreenshot}
-                alt={featured.data.heroScreenshotAlt}
-                width={1600}
-                loading="lazy"
-              />
-            </div>
-            <figcaption>{featured.data.screenshotCaption}</figcaption>
-          </figure>
-        </div>
       </section>
     )
   }
@@ -327,155 +355,6 @@ const followLinks = [
 
   .home-follow {
     padding-bottom: clamp(64px, 8vw, 112px);
-  }
-
-  /* Featured unit */
-  .unit-feature {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 72px);
-    align-items: start;
-    margin-top: 36px;
-  }
-
-  .unit-ident {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .unit-logo {
-    width: 52px;
-    height: 52px;
-    border-radius: 13px;
-  }
-
-  .unit-name {
-    margin: 0;
-    font: 800 28px / 1 var(--font-display);
-    letter-spacing: -0.02em;
-  }
-
-  .unit-domain {
-    margin: 6px 0 0;
-    color: var(--text-3);
-    font: 400 13px / 1 var(--font-mono);
-  }
-
-  .unit-headline {
-    max-width: 18ch;
-    margin: 28px 0 0;
-    font-size: clamp(30px, 3.2vw, 44px);
-    line-height: 1.06;
-  }
-
-  .unit-summary {
-    max-width: 50ch;
-    margin: 16px 0 0;
-    color: var(--text-2);
-  }
-
-  .unit-specs {
-    margin: 28px 0 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .unit-specs > div {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .unit-specs dt {
-    color: var(--text-3);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .unit-specs dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-size: 15px;
-  }
-
-  .unit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 20px;
-    margin-top: 28px;
-  }
-
-  .unit-cta {
-    min-height: 48px;
-    background: var(--unit-accent);
-    color: var(--unit-ink);
-  }
-
-  .unit-cta:hover {
-    opacity: 0.9;
-  }
-
-  .unit-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--accent-ink);
-    font: 500 14px / 1 var(--font-mono);
-    text-decoration: none;
-  }
-
-  .unit-link:hover {
-    text-decoration: underline;
-  }
-
-  .unit-figure {
-    margin: 0;
-  }
-
-  .unit-shot {
-    overflow: hidden;
-    border: 1px solid rgba(205, 214, 244, 0.16);
-    border-radius: 12px;
-    background: #1e1e2e;
-    box-shadow: var(--shadow);
-  }
-
-  .unit-chrome {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 32px;
-    padding: 0 12px;
-    border-bottom: 1px solid rgba(205, 214, 244, 0.1);
-  }
-
-  .unit-chrome-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #45475a;
-  }
-
-  .unit-chrome-url {
-    margin-left: 8px;
-    color: #a6adc8;
-    font: 400 12px / 1 var(--font-mono);
-  }
-
-  .unit-shot img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-
-  .unit-figure figcaption {
-    margin-top: 10px;
-    color: var(--text-3);
-    font: 400 12px / 1.5 var(--font-mono);
   }
 
   /* How we build */
@@ -686,10 +565,6 @@ const followLinks = [
   }
 
   @media (max-width: 1023px) {
-    .unit-feature {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .follow-grid {
       grid-template-columns: minmax(0, 1fr);
     }

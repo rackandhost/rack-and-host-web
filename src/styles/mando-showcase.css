@@ -1,0 +1,371 @@
+/**
+ * Rack & Host — MandoShowcase component styles.
+ * Visual source: design-reference/png/Home - dark.png & Home - light.png.
+ * Ground stays Catppuccin Mocha (#1e1e2e) in both site themes.
+ */
+
+.ms-card {
+  margin-top: 24px;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid rgba(205, 214, 244, 0.14);
+  border-radius: 16px;
+  background: var(--product-mando-ground, #1e1e2e);
+  color: var(--product-mando-ink, #cdd6f4);
+  box-shadow: var(--shadow);
+}
+
+.ms-card :focus-visible {
+  outline: 2px solid #18fdc4;
+  outline-offset: 3px;
+}
+
+.ms-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ms-ident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ms-logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+
+.ms-name {
+  margin: 0;
+  color: #cdd6f4;
+  font: 800 24px / 1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.ms-version {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--ms-accent, #cba6f7);
+  color: var(--ms-accent-ink, #11111b);
+  font: 700 12px / 1 var(--font-mono);
+}
+
+.ms-meta-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(205, 214, 244, 0.14);
+  border-radius: 8px;
+  background: #181825;
+  color: #cdd6f4;
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ms-meta-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+}
+
+.ms-meta-seg + .ms-meta-seg {
+  border-left: 1px solid rgba(205, 214, 244, 0.12);
+}
+
+.ms-meta-led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #18fdc4;
+}
+
+.ms-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: end;
+  margin-top: 28px;
+}
+
+.ms-headline {
+  max-width: 14ch;
+  margin: 0;
+  color: #cdd6f4;
+  font: 800 clamp(32px, 4.2vw, 56px) / 1.02 var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.ms-summary {
+  max-width: 48ch;
+  margin: 18px 0 0;
+  color: #a6adc8;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.ms-cta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ms-cta {
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--ms-accent, #cba6f7);
+  color: var(--ms-accent-ink, #11111b);
+}
+
+.ms-cta:hover {
+  opacity: 0.9;
+}
+
+.ms-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.ms-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #cdd6f4;
+  font: 500 13px / 1 var(--font-mono);
+  text-decoration: none;
+}
+
+.ms-links a:hover {
+  color: #cba6f7;
+  text-decoration: underline;
+}
+
+.ms-image-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 4px 0 14px;
+  border: 1px solid rgba(205, 214, 244, 0.14);
+  border-radius: 9px;
+  background: #181825;
+  font: 400 13px / 1.3 var(--font-mono);
+}
+
+.ms-image-label {
+  flex: none;
+  color: #7f849c;
+}
+
+.ms-image-code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #cdd6f4;
+  font-family: inherit;
+}
+
+.ms-copy-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #cba6f7;
+  font: 500 12px / 1 var(--font-mono);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.ms-copy-btn:hover {
+  background: rgba(203, 166, 247, 0.12);
+}
+
+.ms-copy-btn[data-copied='true'] {
+  color: #18fdc4;
+}
+
+.ms-copy-btn[data-state='error'] {
+  color: var(--status-warn);
+}
+
+.ms-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+
+.ms-caption {
+  margin: 0;
+  color: #9399b2;
+  font: 500 11px / 1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ms-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid rgba(205, 214, 244, 0.12);
+  border-radius: 10px;
+  background: #181825;
+}
+
+.ms-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #bac2de;
+  font: 500 13px / 1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.ms-tab:hover {
+  color: #cdd6f4;
+}
+
+.ms-tab[aria-selected='true'] {
+  background: var(--ms-accent, #cba6f7);
+  color: var(--ms-accent-ink, #11111b);
+  font-weight: 600;
+}
+
+.ms-tab-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+
+.ms-browser {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(205, 214, 244, 0.12);
+  border-radius: 12px;
+  background: #11111b;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+}
+
+.ms-chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(205, 214, 244, 0.08);
+}
+
+.ms-chrome-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #45475a;
+}
+
+.ms-chrome-url {
+  margin-left: 6px;
+  color: #a6adc8;
+  font: 400 12px / 1 var(--font-mono);
+}
+
+.ms-shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.ms-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 32px 0 0;
+  padding: 28px 0 0;
+  border-top: 1px solid rgba(205, 214, 244, 0.1);
+  list-style: none;
+}
+
+.ms-hl-num {
+  margin: 0;
+  color: #cba6f7;
+  font: 500 12px / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.ms-hl-title {
+  margin: 10px 0 6px;
+  color: #cdd6f4;
+  font: 700 18px / 1.25 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.ms-hl-copy {
+  margin: 0;
+  color: #a6adc8;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023px) {
+  .ms-header {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 719px) {
+  .ms-highlights {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ms-image-pill {
+    width: 100%;
+  }
+
+  .ms-tabs {
+    width: 100%;
+  }
+
+  .ms-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
