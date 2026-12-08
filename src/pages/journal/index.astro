@@ -1,0 +1,484 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UnitHeader from '../../components/UnitHeader.astro';
+import { JOURNAL_CATEGORIES } from '../../content.config';
+
+type CategoryFilter = 'all' | (typeof JOURNAL_CATEGORIES)[number];
+
+const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+
+const categories: { id: CategoryFilter; label: string; heading?: string }[] = [
+  { id: 'all', label: 'All', heading: 'All entries' },
+  { id: 'updates', label: 'Product updates' },
+  { id: 'engineering', label: 'Engineering' },
+  { id: 'design', label: 'Design' },
+  { id: 'oss', label: 'Open source' },
+  { id: 'public', label: 'Building in public' },
+  { id: 'selfhost', label: 'Self-hosting' },
+  { id: 'studio', label: 'Studio news' },
+];
+
+const shortDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`;
+---
+
+<BaseLayout
+  title="Rack&Host — Journal"
+  description="Product updates, engineering, design and the rest of building small software in public."
+>
+  <section class="hero-grid journal-hero" aria-labelledby="journal-title">
+    <div class="wrap journal-hero-inner">
+      <p class="eyebrow">
+        <span class="eyebrow-led" aria-hidden="true"></span>
+        Journal
+      </p>
+      <h1 id="journal-title" class="journal-title">Notes from the workbench.</h1>
+      <p class="journal-lead">
+        Product updates, engineering, design and the rest of building small software in public.
+        Every release lands here too, so this is the one place to keep up.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap journal-section" aria-labelledby="j1">
+    <div class="journal-grid">
+      <div>
+        <UnitHeader code="LOG" label="All entries" id="j1" meta={entryCount} />
+
+        <div class="cats" role="group" aria-label="Filter by category">
+          {
+            categories.map((category) => (
+              <button
+                type="button"
+                class="cat"
+                data-filter={category.id}
+                data-label={category.heading ?? category.label}
+                aria-pressed={category.id === 'all'}
+              >
+                {category.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+        <ol class="journal-list" hidden={posts.length === 0}>
+          {
+            posts.map((post) => (
+              <li class="entry" data-category={post.data.category}>
+                <a href={`/journal/${post.id}`}>
+                  <span class="entry-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>
+                      {shortDate.format(post.data.pubDate)}
+                    </time>
+                    <span class="entry-tag">
+                      <span
+                        class="entry-dot"
+                        style={`background: ${post.data.productAccent ?? 'var(--accent)'};`}
+                        aria-hidden="true"
+                      />
+                      {post.data.tag}
+                    </span>
+                  </span>
+                  <span>
+                    <span class="entry-title">{post.data.title}</span>
+                    <span class="entry-summary">{post.data.description}</span>
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="journal-empty" data-journal-empty hidden={posts.length > 0}>
+          <p class="empty-label">Nothing filed here yet</p>
+          <p class="empty-copy" data-empty-copy>
+            The first pieces are still on the workbench. Subscribe and they'll find you.
+          </p>
+        </div>
+      </div>
+
+      <aside class="journal-aside" aria-label="Subscribe">
+        <div class="aside-block">
+          <p class="aside-label">RSS</p>
+          <p class="aside-title">Follow along in your reader.</p>
+          <p class="aside-copy">
+            One feed with everything, or one per category. No email needed.
+          </p>
+          <a class="aside-link" href="/rss.xml">
+            /rss.xml <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        {
+          products.length > 0 && (
+            <div class="aside-block">
+              <p class="aside-label">Release notes by product</p>
+              {products.map((product) => (
+                <a
+                  class="aside-product"
+                  href={product.data.releasesHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="aside-product-name">
+                    <span
+                      class="aside-dot"
+                      style={`background: ${product.data.accent};`}
+                      aria-hidden="true"
+                    />
+                    {product.data.name}
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filterRoot = document.querySelector<HTMLElement>('[aria-label="Filter by category"]');
+  const list = document.querySelector<HTMLOListElement>('.journal-list');
+  const entryItems = Array.from(document.querySelectorAll<HTMLElement>('.entry[data-category]'));
+  const listLabel = document.getElementById('j1');
+  const countLabel = listLabel?.closest('.uh')?.querySelector<HTMLElement>('.uh-meta') ?? null;
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const empty = document.querySelector<HTMLElement>('[data-journal-empty]');
+  const emptyCopy = document.querySelector<HTMLElement>('[data-empty-copy]');
+
+  if (filterRoot) {
+    const buttons = Array.from(filterRoot.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+
+    const applyFilter = (button: HTMLButtonElement) => {
+      const category = button.dataset.filter ?? 'all';
+      const label = button.dataset.label ?? 'All entries';
+      const visible = entryItems.filter((item) => {
+        const match = category === 'all' || item.dataset.category === category;
+        item.hidden = !match;
+        return match;
+      }).length;
+
+      for (const other of buttons) {
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+
+      if (list) list.hidden = visible === 0;
+      if (listLabel) listLabel.textContent = label;
+      if (countLabel) countLabel.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+      if (status) {
+        status.textContent = `${label}: ${visible} ${visible === 1 ? 'entry' : 'entries'} shown`;
+      }
+
+      if (empty) empty.hidden = visible > 0;
+      if (emptyCopy && visible === 0) {
+        const subject = category === 'all' ? 'pieces' : `${label.toLowerCase()} pieces`;
+        emptyCopy.textContent = `The first ${subject} are still on the workbench. Subscribe and they'll find you.`;
+      }
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => applyFilter(button));
+    }
+  }
+</script>
+
+<style>
+  .journal-hero {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journal-hero-inner {
+    padding-top: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .journal-title {
+    max-width: 18ch;
+    margin: 20px 0 0;
+    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .journal-lead {
+    max-width: 58ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+  }
+
+  .journal-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  .journal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0 8px;
+  }
+
+  .cat {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text-2);
+    font: 500 13px / 1 var(--font-mono);
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  .cat:hover {
+    border-color: var(--text-3);
+    color: var(--text);
+  }
+
+  .cat[aria-pressed='true'] {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .journal-list {
+    margin: 16px 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .journal-list > li[hidden] {
+    display: none;
+  }
+
+  .entry {
+    border-top: 1px solid var(--line);
+  }
+
+  .entry > a {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 24px;
+    gap: 24px;
+    align-items: start;
+    padding: 28px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-3);
+    font: 500 13px / 1.4 var(--font-mono);
+  }
+
+  .entry-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .entry-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .entry-title {
+    display: block;
+    font: 700 clamp(20px, 2vw, 26px) / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .entry-summary {
+    display: block;
+    max-width: 64ch;
+    margin-top: 10px;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .entry > a:hover .entry-title {
+    color: var(--accent-ink);
+  }
+
+  .journal-empty {
+    margin-top: 16px;
+    padding: 36px 0;
+    border-top: 1px dashed var(--line-2);
+    border-bottom: 1px dashed var(--line-2);
+  }
+
+  .empty-label {
+    margin: 0;
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .empty-copy {
+    max-width: 46ch;
+    margin: 12px 0 0;
+    color: var(--text);
+    font: 700 22px / 1.35 var(--font-display);
+  }
+
+  .journal-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .aside-block {
+    padding-top: 18px;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .aside-label {
+    margin: 0;
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .aside-title {
+    margin: 12px 0 0;
+    font: 700 22px / 1.25 var(--font-display);
+  }
+
+  .aside-copy {
+    margin: 10px 0 0;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .aside-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 16px;
+    color: var(--accent-ink);
+    font: 500 14px / 1 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .aside-link:hover {
+    text-decoration: underline;
+  }
+
+  .aside-product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin-top: 12px;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .aside-product-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .aside-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  @media (max-width: 1023px) {
+    .journal-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 719px) {
+    .entry > a {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      gap: 10px 12px;
+    }
+
+    .entry > a > .entry-meta {
+      grid-column: 1 / -1;
+    }
+
+    .entry > a > svg {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+    }
+  }
+</style>
