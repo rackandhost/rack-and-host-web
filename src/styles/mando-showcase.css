@@ -37,7 +37,7 @@
 .ms-logo {
   flex: none;
   width: 44px;
-  height: 44px;
+  height: auto;
   border-radius: 11px;
 }
 

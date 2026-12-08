@@ -19,6 +19,17 @@ export const JOURNAL_CATEGORIES = [
 
 const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
+const highlightSchema = z.object({
+  code: z.string(),
+  title: z.string(),
+  copy: z.string(),
+});
+
+const tocEntrySchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: z.string(),
+});
+
 const products = defineCollection({
   loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/products' }),
   schema: ({ image }) =>
@@ -44,13 +55,24 @@ const products = defineCollection({
       logo: image(),
       heroScreenshot: image(),
       heroScreenshotAlt: z.string(),
+      heroScreenshotId: z.string(),
+      heroScreenshotLabel: z.string(),
+      heroScreenshotDotColor: hexColor,
+      heroScreenshotDotBorder: z.string().optional(),
+      heroScreenshotCaption: z.string(),
       screenshots: z.array(
         z.object({
+          id: z.string(),
+          label: z.string(),
+          dotColor: hexColor,
+          dotBorder: z.string().optional(),
+          caption: z.string(),
           image: image(),
           alt: z.string(),
         }),
       ),
       screenshotCaption: z.string(),
+      highlights: z.array(highlightSchema).min(1),
     }),
 });
 
@@ -71,7 +93,7 @@ const journal = defineCollection({
       heroImage: image().optional(),
       heroImageAlt: z.string().optional(),
       heroImageCaption: z.string().optional(),
-      externalUrl: z.url().optional(),
+      toc: z.array(tocEntrySchema).optional(),
       draft: z.boolean().default(false),
     }),
 });

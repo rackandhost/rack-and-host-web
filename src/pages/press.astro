@@ -1,47 +1,70 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import PageHero from '../components/PageHero.astro';
 import UnitHeader from '../components/UnitHeader.astro';
 import PressCopyButton from '../components/PressCopyButton.tsx';
+import { SITE } from '../data/site';
+import { getOrderedProducts } from '../lib/content';
+import { formatLongDate } from '../lib/format';
+
+const products = await getOrderedProducts();
+const primaryProduct = products[0];
+
+const mandoName = primaryProduct?.data.name ?? 'Mando';
+const mandoVersion = primaryProduct?.data.version ?? 'v3.0.0';
+const mandoVersionNumber = mandoVersion.replace(/^v/, '');
+const mandoLicense = primaryProduct?.data.license ?? 'GPL-3.0';
+const mandoContainerImage = primaryProduct?.data.containerImage ?? 'ghcr.io/rackandhost/getmando';
+const mandoAccent = primaryProduct?.data.accent ?? '#CBA6F7';
+const mandoReleaseDate = primaryProduct
+  ? formatLongDate(primaryProduct.data.releaseDate)
+  : 'December 6, 2026';
+const shotDims = primaryProduct
+  ? `${primaryProduct.data.heroScreenshot.width}×${primaryProduct.data.heroScreenshot.height}`
+  : '3200×2000';
+const screenshotCount = primaryProduct ? primaryProduct.data.screenshots.length + 1 : 4;
 
 const bios = [
   {
-    label: 'Rack&Host · short',
+    label: `${SITE.name} · short`,
     accent: '#18FDC4',
-    text: 'Rack&Host is an independent software studio building thoughtful, open-source tools for the self-hosting ecosystem.',
+    text: SITE.defaultDescription,
   },
   {
-    label: 'Mando · short',
-    accent: '#CBA6F7',
+    label: `${mandoName} · short`,
+    accent: mandoAccent,
     text: 'Mando is an open-source, design-focused dashboard that gives self-hosted apps and homelabs a calmer home.',
   },
   {
-    label: 'Rack&Host · long',
+    label: `${SITE.name} · long`,
     accent: '#18FDC4',
     text: 'Rack&Host is an independent software studio. Its developers build products, developer tools and software for the self-hosting ecosystem, guided by a few convictions: simplicity over unnecessary complexity, thoughtful design, open source, and privacy and ownership for the people who use their software. Its first product is Mando.',
   },
   {
-    label: 'Mando · long',
-    accent: '#CBA6F7',
-    text: 'Mando is an open-source dashboard for self-hosted applications and homelabs. It groups apps and bookmarks by category, offers spotlight search, top bar or sidebar layouts and Dark, Light and Catppuccin Mocha themes, and can show live app status. Configuration lives in a simple YAML file, edited by hand or through a visual configurator. Mando runs on Docker or Kubernetes and is licensed under GPL-3.0. Version 3.0.0, released December 6, 2026, brought a complete redesign.',
+    label: `${mandoName} · long`,
+    accent: mandoAccent,
+    text: `Mando is an open-source dashboard for self-hosted applications and homelabs. It groups apps and bookmarks by category, offers spotlight search, top bar or sidebar layouts and Dark, Light and Catppuccin Mocha themes, and can show live app status. Configuration lives in a simple YAML file, edited by hand or through a visual configurator. Mando runs on Docker or Kubernetes and is licensed under ${mandoLicense}. Version ${mandoVersionNumber}, released ${mandoReleaseDate}, brought a complete redesign.`,
   },
 ].map((bio) => ({ ...bio, words: bio.text.trim().split(/\s+/).length }));
 
 const facts = [
-  { term: 'Studio', value: 'Rack&Host, independent software studio' },
+  { term: 'Studio', value: `${SITE.name}, independent software studio` },
   {
     term: 'Focus',
     value: 'Products, developer tools and software for the self-hosting ecosystem',
   },
-  { term: 'Website', value: 'rackandhost.com' },
+  { term: 'Website', value: SITE.domain },
   {
     term: 'First product',
     value: 'Mando, an open-source dashboard for self-hosted apps and homelabs',
   },
-  { term: 'Mando latest', value: 'v3.0.0, released December 6, 2026' },
-  { term: 'Mando license', value: 'GPL-3.0' },
+  { term: `${mandoName} latest`, value: `${mandoVersion}, released ${mandoReleaseDate}` },
+  { term: `${mandoName} license`, value: mandoLicense },
   {
-    term: 'Mando runs on',
-    value: 'Docker (ghcr.io/rackandhost/getmando) and Kubernetes',
+    term: `${mandoName} runs on`,
+    value: `Docker (${mandoContainerImage}) and Kubernetes`,
   },
 ];
 ---
@@ -49,20 +72,14 @@ const facts = [
 <BaseLayout
   title="Rack&Host — Press kit"
   description="Descriptions, facts, logos and screenshots for journalists, newsletters and creators. No need to ask first."
+  onlineUnits={products.length}
 >
-  <section class="hero-grid press-hero" aria-labelledby="press-title">
-    <div class="wrap press-hero-inner">
-      <p class="eyebrow">
-        <span class="eyebrow-led" aria-hidden="true"></span>
-        Press kit
-      </p>
-      <h1 id="press-title" class="press-title">Writing about us? Take what you need.</h1>
-      <p class="press-lead">
-        Descriptions, facts, logos and screenshots for journalists, newsletters and creators. No
-        need to ask first. If something is missing, write to us.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    id="press-title"
+    eyebrow="Press kit"
+    title="Writing about us? Take what you need."
+    lead="Descriptions, facts, logos and screenshots for journalists, newsletters and creators. No need to ask first. If something is missing, write to us."
+  />
 
   <section class="wrap press-section" aria-labelledby="k1">
     <UnitHeader code="U01" label="Descriptions" id="k1" />
@@ -110,52 +127,12 @@ const facts = [
     <UnitHeader code="U03" label="Logos & screenshots" id="k3" />
     <div class="assets">
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/rack-and-host-logo-dark.svg"
-          download
-          aria-label="Download Rack&Host horizontal dark logo as SVG"
-        >
+        <a class="asset-link" href="/press/rack-and-host-logo-dark.svg" download>
           <span class="asset-preview asset-preview--dark">
-            <svg
-              class="asset-logo-horiz"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -8 640 98"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <g transform="translate(0 -6) scale(1.15)">
-                <mask id="rhm-press-dark" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
-                  <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
-                  <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                </mask>
-                <g fill="#F2F2F2" mask="url(#rhm-press-dark)">
-                  <rect x="0" y="0" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="30" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="60" width="96" height="20" rx="5"></rect>
-                </g>
-                <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
-                <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
-              </g>
-              <text
-                x="136"
-                y="76"
-                font-size="100"
-                font-family="Manrope Variable, Manrope, sans-serif"
-                font-weight="450"
-                letter-spacing="-3"
-                fill="#F2F2F2"
-              >
-                Rack&amp;Host
-              </text>
-            </svg>
+            <BrandLogo variant="horizontal-dark" maskId="rhm-press-dark" class="asset-logo-horiz" />
           </span>
           <span class="asset-caption">
+            <span class="sr-only">Download </span>
             <span class="asset-name">Logo · horizontal · dark</span>
             <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
           </span>
@@ -163,52 +140,12 @@ const facts = [
       </figure>
 
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/rack-and-host-logo-light.svg"
-          download
-          aria-label="Download Rack&Host horizontal light logo as SVG"
-        >
+        <a class="asset-link" href="/press/rack-and-host-logo-light.svg" download>
           <span class="asset-preview asset-preview--light">
-            <svg
-              class="asset-logo-horiz"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -8 640 98"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <g transform="translate(0 -6) scale(1.15)">
-                <mask id="rhm-press-light" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
-                  <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
-                  <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                </mask>
-                <g fill="#141414" mask="url(#rhm-press-light)">
-                  <rect x="0" y="0" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="30" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="60" width="96" height="20" rx="5"></rect>
-                </g>
-                <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
-                <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
-              </g>
-              <text
-                x="136"
-                y="76"
-                font-size="100"
-                font-family="Manrope Variable, Manrope, sans-serif"
-                font-weight="450"
-                letter-spacing="-3"
-                fill="#141414"
-              >
-                Rack&amp;Host
-              </text>
-            </svg>
+            <BrandLogo variant="horizontal-light" maskId="rhm-press-light" class="asset-logo-horiz" />
           </span>
           <span class="asset-caption">
+            <span class="sr-only">Download </span>
             <span class="asset-name">Logo · horizontal · light</span>
             <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
           </span>
@@ -216,53 +153,12 @@ const facts = [
       </figure>
 
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/rack-and-host-logo-stacked.svg"
-          download
-          aria-label="Download Rack&Host stacked logo as SVG"
-        >
+        <a class="asset-link" href="/press/rack-and-host-logo-stacked.svg" download>
           <span class="asset-preview asset-preview--dark">
-            <svg
-              class="asset-logo-stacked"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 500 384"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <g transform="translate(96.4 0) scale(3.2)">
-                <mask id="rhm-press-stacked" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
-                  <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
-                  <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                  <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
-                  <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-                </mask>
-                <g fill="#F2F2F2" mask="url(#rhm-press-stacked)">
-                  <rect x="0" y="0" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="30" width="96" height="20" rx="5"></rect>
-                  <rect x="0" y="60" width="96" height="20" rx="5"></rect>
-                </g>
-                <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
-                <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
-              </g>
-              <text
-                x="250"
-                y="374"
-                text-anchor="middle"
-                font-size="100"
-                font-family="Manrope Variable, Manrope, sans-serif"
-                font-weight="450"
-                letter-spacing="-3"
-                fill="#F2F2F2"
-              >
-                Rack&amp;Host
-              </text>
-            </svg>
+            <BrandLogo variant="stacked" maskId="rhm-press-stacked" class="asset-logo-stacked" />
           </span>
           <span class="asset-caption">
+            <span class="sr-only">Download </span>
             <span class="asset-name">Logo · stacked</span>
             <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
           </span>
@@ -270,22 +166,19 @@ const facts = [
       </figure>
 
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/rack-and-host-icon.svg"
-          download
-          aria-label="Download Rack&Host app icon as SVG"
-        >
+        <a class="asset-link" href="/press/rack-and-host-icon.svg" download>
           <span class="asset-preview asset-preview--icon">
             <img
               src="/press/rack-and-host-icon.svg"
-              alt="Rack&Host symbol app icon"
+              alt=""
               width="128"
               height="128"
+              loading="lazy"
               decoding="async"
             />
           </span>
           <span class="asset-caption">
+            <span class="sr-only">Download </span>
             <span class="asset-name">Symbol · app icon</span>
             <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
           </span>
@@ -293,73 +186,93 @@ const facts = [
       </figure>
 
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/mando-logo.png"
-          download
-          aria-label="Download the Mando logo as PNG"
-        >
+        <a class="asset-link" href="/press/mando-logo.png" download>
           <span class="asset-preview asset-preview--mando">
-            <img
-              src="/press/mando-logo.png"
-              alt="Mando logo"
-              width="882"
-              height="898"
-              decoding="async"
-            />
+            {
+              primaryProduct ? (
+                <Image
+                  src={primaryProduct.data.logo}
+                  alt=""
+                  width={110}
+                  densities={[1, 2]}
+                  quality={95}
+                  loading="lazy"
+                />
+              ) : (
+                <img
+                  src="/press/mando-logo.png"
+                  alt=""
+                  width="882"
+                  height="898"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )
+            }
           </span>
           <span class="asset-caption">
-            <span class="asset-name">Mando logo</span>
+            <span class="sr-only">Download </span>
+            <span class="asset-name">{`${mandoName} logo`}</span>
             <span class="asset-format">PNG <span aria-hidden="true">↓</span></span>
           </span>
         </a>
       </figure>
 
       <figure class="asset">
-        <a
-          class="asset-link"
-          href="/press/mando-v3-dashboard-mocha.jpg"
-          download
-          aria-label="Download the Mando v3 dashboard screenshot"
-        >
+        <a class="asset-link" href="/press/mando-v3-dashboard-mocha.png" download>
           <span class="asset-preview asset-preview--shot">
-            <img
-              src="/press/mando-v3-dashboard-mocha.jpg"
-              alt="Mando v3 dashboard with the sidebar layout in the Catppuccin Mocha theme"
-              width="1600"
-              height="1000"
-              decoding="async"
-            />
+            {
+              primaryProduct ? (
+                <Image
+                  src={primaryProduct.data.heroScreenshot}
+                  alt=""
+                  width={640}
+                  densities={[1, 2]}
+                  quality={92}
+                  loading="lazy"
+                />
+              ) : (
+                <img
+                  src="/press/mando-v3-dashboard-mocha.png"
+                  alt=""
+                  width="3200"
+                  height="2000"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )
+            }
           </span>
           <span class="asset-caption">
-            <span class="asset-name">Mando v3 screenshots</span>
-            <span class="asset-format">1600×1000 · 4 files</span>
+            <span class="sr-only">Download </span>
+            <span class="asset-name">{`${mandoName} v3 screenshots`}</span>
+            <span class="asset-format">{`${shotDims} · ${screenshotCount} files`}</span>
           </span>
         </a>
         <div class="asset-files">
           <a
-            href="/press/mando-v3-dashboard-mocha.jpg"
+            href="/press/mando-v3-dashboard-mocha.png"
             download
             aria-label="Download Mando v3 Mocha screenshot"
           >
             Mocha
           </a>
           <a
-            href="/press/mando-v3-dark.jpg"
+            href="/press/mando-v3-dark.png"
             download
             aria-label="Download Mando v3 Dark screenshot"
           >
             Dark
           </a>
           <a
-            href="/press/mando-v3-light.jpg"
+            href="/press/mando-v3-light.png"
             download
             aria-label="Download Mando v3 Light screenshot"
           >
             Light
           </a>
           <a
-            href="/press/mando-v3-configurator.jpg"
+            href="/press/mando-v3-configurator.png"
             download
             aria-label="Download Mando v3 Configurator screenshot"
           >
@@ -379,10 +292,10 @@ const facts = [
     <div class="editorial-split contact-split">
       <h2 id="k4" class="contact-title">Interviews, early access, questions.</h2>
       <div class="contact-actions">
-        <a class="btn btn-primary" href="mailto:press@rackandhost.com">press@rackandhost.com</a>
+        <a class="btn btn-primary" href={`mailto:${SITE.emails.press}`}>{SITE.emails.press}</a>
         <a
           class="btn btn-secondary"
-          href="https://github.com/rackandhost"
+          href={SITE.links.github}
           target="_blank"
           rel="noopener noreferrer">GitHub</a
         >
@@ -392,48 +305,6 @@ const facts = [
 </BaseLayout>
 
 <style>
-  .press-hero {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .press-hero-inner {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 80px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--text-2);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .eyebrow-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .press-title {
-    max-width: 18ch;
-    margin: 20px 0 0;
-    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
-    letter-spacing: -0.045em;
-  }
-
-  .press-lead {
-    max-width: 58ch;
-    margin: 24px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
-  }
-
   .press-section {
     padding-top: clamp(56px, 7vw, 96px);
   }
@@ -605,8 +476,8 @@ const facts = [
     background: #1e1e2e;
   }
 
-  .asset-preview img,
-  .asset-preview svg {
+  .asset-preview :global(img),
+  .asset-preview :global(svg) {
     display: block;
     overflow: visible;
     width: auto;
@@ -615,27 +486,27 @@ const facts = [
     height: auto;
   }
 
-  .asset-preview--dark .asset-logo-horiz,
-  .asset-preview--light .asset-logo-horiz {
+  .asset-preview--dark :global(.asset-logo-horiz),
+  .asset-preview--light :global(.asset-logo-horiz) {
     width: 74%;
     max-width: 74%;
   }
 
-  .asset-preview--dark .asset-logo-stacked {
+  .asset-preview--dark :global(.asset-logo-stacked) {
     height: 148px;
   }
 
-  .asset-preview--icon img,
-  .asset-preview--mando img {
+  .asset-preview--icon :global(img),
+  .asset-preview--mando :global(img) {
     flex: none;
   }
 
-  .asset-preview--mando img {
+  .asset-preview--mando :global(img) {
     max-height: 110px;
     border-radius: 26px;
   }
 
-  .asset-preview--shot img {
+  .asset-preview--shot :global(img) {
     width: 100%;
     max-width: none;
     height: 100%;

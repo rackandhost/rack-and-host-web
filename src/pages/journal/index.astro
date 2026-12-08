@@ -1,16 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import UnitHeader from '../../components/UnitHeader.astro';
 import { JOURNAL_CATEGORIES } from '../../content.config';
+import { SITE } from '../../data/site';
+import { getOrderedProducts, getPublishedJournalPosts } from '../../lib/content';
+import { formatShortDate } from '../../lib/format';
 
 type CategoryFilter = 'all' | (typeof JOURNAL_CATEGORIES)[number];
 
-const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const posts = await getPublishedJournalPosts();
+const products = await getOrderedProducts();
 
 const categories: { id: CategoryFilter; label: string; heading?: string }[] = [
   { id: 'all', label: 'All', heading: 'All entries' },
@@ -23,33 +23,20 @@ const categories: { id: CategoryFilter; label: string; heading?: string }[] = [
   { id: 'studio', label: 'Studio news' },
 ];
 
-const shortDate = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`;
 ---
 
 <BaseLayout
-  title="Rack&Host — Journal"
-  description="Product updates, engineering, design and the rest of building small software in public."
+  title={`${SITE.name} — Journal`}
+  description={SITE.journalDescription}
+  onlineUnits={products.length}
 >
-  <section class="hero-grid journal-hero" aria-labelledby="journal-title">
-    <div class="wrap journal-hero-inner">
-      <p class="eyebrow">
-        <span class="eyebrow-led" aria-hidden="true"></span>
-        Journal
-      </p>
-      <h1 id="journal-title" class="journal-title">Notes from the workbench.</h1>
-      <p class="journal-lead">
-        Product updates, engineering, design and the rest of building small software in public.
-        Every release lands here too, so this is the one place to keep up.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    id="journal-title"
+    eyebrow="Journal"
+    title="Notes from the workbench."
+    lead="Product updates, engineering, design and the rest of building small software in public. Every release lands here too, so this is the one place to keep up."
+  />
 
   <section class="wrap journal-section" aria-labelledby="j1">
     <div class="journal-grid">
@@ -81,7 +68,7 @@ const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`
                 <a href={`/journal/${post.id}`}>
                   <span class="entry-meta">
                     <time datetime={post.data.pubDate.toISOString()}>
-                      {shortDate.format(post.data.pubDate)}
+                      {formatShortDate(post.data.pubDate)}
                     </time>
                     <span class="entry-tag">
                       <span
@@ -130,8 +117,8 @@ const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`
           <p class="aside-copy">
             One feed with everything, or one per category. No email needed.
           </p>
-          <a class="aside-link" href="/rss.xml">
-            /rss.xml <span aria-hidden="true">→</span>
+          <a class="aside-link" href={SITE.links.rss}>
+            {SITE.links.rss} <span aria-hidden="true">→</span>
           </a>
         </div>
         {
@@ -169,7 +156,9 @@ const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`
   const list = document.querySelector<HTMLOListElement>('.journal-list');
   const entryItems = Array.from(document.querySelectorAll<HTMLElement>('.entry[data-category]'));
   const listLabel = document.getElementById('j1');
-  const countLabel = listLabel?.closest('.uh')?.querySelector<HTMLElement>('.uh-meta') ?? null;
+  const countLabel =
+    listLabel?.closest('[data-unit-header]')?.querySelector<HTMLElement>('[data-unit-meta]') ??
+    null;
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
   const empty = document.querySelector<HTMLElement>('[data-journal-empty]');
   const emptyCopy = document.querySelector<HTMLElement>('[data-empty-copy]');
@@ -211,48 +200,6 @@ const entryCount = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`
 </script>
 
 <style>
-  .journal-hero {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .journal-hero-inner {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 80px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--text-2);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .eyebrow-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .journal-title {
-    max-width: 18ch;
-    margin: 20px 0 0;
-    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
-    letter-spacing: -0.045em;
-  }
-
-  .journal-lead {
-    max-width: 58ch;
-    margin: 24px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
-  }
-
   .journal-section {
     padding-top: clamp(48px, 6vw, 80px);
     padding-bottom: clamp(64px, 8vw, 112px);

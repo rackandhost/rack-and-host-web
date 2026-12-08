@@ -9,7 +9,8 @@ import '@fontsource/jetbrains-mono/600.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
-import { getCollection } from 'astro:content';
+import { SITE } from '../data/site';
+import { getOrderedProducts } from '../lib/content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -17,7 +18,9 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
+  publishedTime?: string;
   canonicalPath?: string;
   noindex?: boolean;
   onlineUnits?: number;
@@ -25,17 +28,19 @@ interface Props {
 
 const {
   title,
-  description = 'Independent software studio building thoughtful, open-source tools for the self-hosting ecosystem.',
-  ogImage = '/og-default.png',
+  description = SITE.defaultDescription,
+  ogImage = SITE.ogImage,
+  ogImageAlt = SITE.ogImageAlt,
   ogType = 'website',
+  publishedTime,
   canonicalPath = Astro.url.pathname,
   noindex = false,
   onlineUnits,
 } = Astro.props;
 
-const resolvedOnlineUnits = onlineUnits ?? (await getCollection('products')).length;
+const resolvedOnlineUnits = onlineUnits ?? (await getOrderedProducts()).length;
 
-const siteBase = Astro.site ?? new URL('https://rackandhost.com');
+const siteBase = Astro.site ?? new URL(SITE.url);
 const canonicalUrl = new URL(canonicalPath, siteBase).toString();
 const ogImageUrl = new URL(ogImage, siteBase).toString();
 ---
@@ -47,27 +52,45 @@ const ogImageUrl = new URL(ogImage, siteBase).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonicalUrl} />
+    <meta
+      name="theme-color"
+      content={SITE.themeColor.dark}
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content={SITE.themeColor.light}
+      media="(prefers-color-scheme: light)"
+    />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Rack&Host Journal"
-      href="/rss.xml"
+      title={SITE.journalTitle}
+      href={SITE.links.rss}
     />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="Rack&Host" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(SITE.ogImageWidth)} />
+    <meta property="og:image:height" content={String(SITE.ogImageHeight)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {
+      ogType === 'article' && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )
+    }
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <script is:inline>
       (() => {

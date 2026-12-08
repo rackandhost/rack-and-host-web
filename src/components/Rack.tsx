@@ -95,7 +95,7 @@ export default function Rack({ products = [], slots = 5, label = DEFAULT_LABEL }
                     href={product.href}
                     data-active={active ? 'true' : undefined}
                     style={{ '--unit-accent': product.accent } as CSSProperties}
-                    aria-label={`${product.unitId}: ${product.name} ${product.version}, ${product.status}, ${product.license}. Open the ${product.name} website`}
+                    aria-label={`${product.unitId} ${product.name} ${product.version} ${product.license}, ${product.status}. Open the ${product.name} website`}
                     onMouseEnter={() => enterHover(slot)}
                     onMouseLeave={() => leaveHover(slot)}
                     onFocus={() => enterFocus(slot)}
@@ -104,11 +104,11 @@ export default function Rack({ products = [], slots = 5, label = DEFAULT_LABEL }
                     <span className="rack-unit-accent" aria-hidden="true" />
                     <span className="rack-led" aria-hidden="true" />
                     <span className="rack-unit-label">
-                      <span className="rack-unit-code">{product.unitId}</span>
+                      <span className="rack-unit-code">{product.unitId}</span>{' '}
                       <span className="rack-unit-name">{product.name}</span>
-                    </span>
+                    </span>{' '}
                     <span className="rack-vent" aria-hidden="true" />
-                    <span className="rack-version">{product.version}</span>
+                    <span className="rack-version">{product.version}</span>{' '}
                     <span className="rack-divider" aria-hidden="true" />
                     <span className="rack-license" aria-hidden="true">
                       {product.license}

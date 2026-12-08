@@ -1,12 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Rack from '../components/Rack.tsx';
 import UnitHeader from '../components/UnitHeader.astro';
 import MandoShowcase, { type ShowcaseScreenshot } from '../components/MandoShowcase.tsx';
+import { SITE } from '../data/site';
+import { getOrderedProducts, getPublishedJournalPosts } from '../lib/content';
+import { formatIsoDate, formatShortDate } from '../lib/format';
 
-const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const products = await getOrderedProducts();
 const rackProducts = products.map(({ data }) => ({
   unitId: data.unitId,
   slot: data.slot,
@@ -18,92 +20,74 @@ const rackProducts = products.map(({ data }) => ({
   href: data.href,
 }));
 
-const recentPosts = (await getCollection('journal', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const recentPosts = (await getPublishedJournalPosts()).slice(0, 3);
 
 const featured = products[0];
 
-const SHOT_META = [
-  {
-    id: 'dark',
-    label: 'Dark',
-    dotColor: '#1f2335',
-    dotBorder: 'rgba(205, 214, 244, 0.35)',
-    caption: 'Real screenshots · Mando v3 · Dashboard · Dark theme',
-  },
-  {
-    id: 'light',
-    label: 'Light',
-    dotColor: '#f5f6f8',
-    dotBorder: 'rgba(17, 17, 27, 0.25)',
-    caption: 'Real screenshots · Mando v3 · Dashboard · Light theme',
-  },
-  {
-    id: 'configurator',
-    label: 'Configurator',
-    dotColor: '#89b4fa',
-    caption: 'Real screenshots · Mando v3 · Visual configurator',
-  },
-];
-
 let showcaseData: {
   logoSrc: string;
+  logoSrcSet: string;
+  logoWidth: number;
+  logoHeight: number;
   screenshots: ShowcaseScreenshot[];
 } | null = null;
 
 if (featured) {
-  const [logoImg, mochaImg, ...extraImgs] = await Promise.all([
-    getImage({ src: featured.data.logo, width: 104, height: 104, format: 'webp' }),
-    getImage({ src: featured.data.heroScreenshot, width: 1600, format: 'webp' }),
-    ...featured.data.screenshots.map((shot) =>
-      getImage({ src: shot.image, width: 1600, format: 'webp' }),
-    ),
+  const shotSources = [
+    featured.data.heroScreenshot,
+    ...featured.data.screenshots.map((shot) => shot.image),
+  ];
+
+  const [logo1x, logo2x, ...shotPairs] = await Promise.all([
+    getImage({ src: featured.data.logo, width: 44, format: 'webp', quality: 95 }),
+    getImage({ src: featured.data.logo, width: 88, format: 'webp', quality: 95 }),
+    ...shotSources.flatMap((src) => [
+      getImage({ src, width: 1600, format: 'webp', quality: 95 }),
+      getImage({ src, width: 3200, format: 'webp', quality: 95 }),
+    ]),
   ]);
 
-  const toDims = (attrs: Record<string, unknown>) => ({
-    width: typeof attrs.width === 'number' ? attrs.width : Number(attrs.width) || 1600,
-    height: typeof attrs.height === 'number' ? attrs.height : Number(attrs.height) || 1000,
-  });
+  const toNumber = (val: unknown, fallback: number) =>
+    typeof val === 'number' ? val : Number(val) || fallback;
+
+  const toResponsiveShot = (pairIndex: number) => {
+    const img1x = shotPairs[pairIndex * 2];
+    const img2x = shotPairs[pairIndex * 2 + 1];
+    return {
+      src: img1x.src,
+      srcSet: `${img1x.src} 1x, ${img2x.src} 2x`,
+      width: toNumber(img1x.attributes.width, 1600),
+      height: toNumber(img1x.attributes.height, 1000),
+    };
+  };
 
   showcaseData = {
-    logoSrc: logoImg.src,
+    logoSrc: logo1x.src,
+    logoSrcSet: `${logo1x.src} 1x, ${logo2x.src} 2x`,
+    logoWidth: toNumber(logo1x.attributes.width, 44),
+    logoHeight: toNumber(logo1x.attributes.height, 45),
     screenshots: [
       {
-        id: 'mocha',
-        label: 'Mocha',
-        dotColor: '#cba6f7',
-        dotBorder: 'rgba(17, 17, 27, 0.25)',
-        caption: 'Real screenshots · Mando v3 · Dashboard · Sidebar · Catppuccin Mocha',
-        src: mochaImg.src,
+        id: featured.data.heroScreenshotId,
+        label: featured.data.heroScreenshotLabel,
+        dotColor: featured.data.heroScreenshotDotColor,
+        dotBorder: featured.data.heroScreenshotDotBorder,
+        caption: featured.data.heroScreenshotCaption,
         alt: featured.data.heroScreenshotAlt,
-        ...toDims(mochaImg.attributes),
+        ...toResponsiveShot(0),
       },
-      ...featured.data.screenshots.map((shot, idx) => {
-        const meta = SHOT_META[idx] ?? {
-          id: `shot-${idx}`,
-          label: `View ${idx + 1}`,
-          dotColor: featured.data.accent,
-          caption: featured.data.screenshotCaption,
-        };
-        const img = extraImgs[idx];
-        return {
-          ...meta,
-          src: img.src,
-          alt: shot.alt,
-          ...toDims(img.attributes),
-        };
-      }),
+      ...featured.data.screenshots.map((shot, idx) => ({
+        id: shot.id,
+        label: shot.label,
+        dotColor: shot.dotColor,
+        dotBorder: shot.dotBorder,
+        caption: shot.caption,
+        alt: shot.alt,
+        ...toResponsiveShot(idx + 1),
+      })),
     ],
   };
 }
-
-const shortDate = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 const principles = [
   { name: 'Simple over sprawling', copy: 'Every feature has to earn its place.' },
@@ -116,15 +100,15 @@ const followLinks = [
     label: '01 · Source',
     title: 'Watch and contribute',
     copy: 'Star the repos, open issues, send pull requests.',
-    href: 'https://github.com/rackandhost',
-    cta: 'github.com/rackandhost',
+    href: SITE.links.github,
+    cta: SITE.links.githubHandle,
     external: true,
   },
   {
     label: '02 · Journal',
     title: 'Subscribe to the journal',
     copy: 'Releases and longer write-ups, in your reader. No email needed.',
-    href: '/rss.xml',
+    href: SITE.links.rss,
     cta: 'RSS feed',
     external: false,
   },
@@ -132,7 +116,7 @@ const followLinks = [
     label: '03 · Support',
     title: 'Support the studio',
     copy: 'Independent and funded by people who use what we make.',
-    href: 'https://www.buymeacoffee.com/rackandhost',
+    href: SITE.links.buyMeACoffee,
     cta: 'Buy Me a Coffee',
     external: true,
   },
@@ -178,7 +162,7 @@ const followLinks = [
           name={featured.data.name}
           version={featured.data.version}
           license={featured.data.license}
-          releaseIsoDate={featured.data.releaseDate.toISOString().slice(0, 10)}
+          releaseIsoDate={formatIsoDate(featured.data.releaseDate)}
           headline={featured.data.headline}
           summary={featured.data.summary}
           accent={featured.data.accent}
@@ -190,7 +174,11 @@ const followLinks = [
           containerImage={`${featured.data.containerImage}:latest`}
           chromeUrl={`${featured.id}.home.lan`}
           logoSrc={showcaseData.logoSrc}
+          logoSrcSet={showcaseData.logoSrcSet}
+          logoWidth={showcaseData.logoWidth}
+          logoHeight={showcaseData.logoHeight}
           screenshots={showcaseData.screenshots}
+          highlights={featured.data.highlights}
         />
       </section>
     )
@@ -231,7 +219,7 @@ const followLinks = [
       {
         recentPosts.map((post) => (
           <a class="update-row" href={`/journal/${post.id}`}>
-            <span class="update-date">{shortDate.format(post.data.pubDate)}</span>
+            <span class="update-date">{formatShortDate(post.data.pubDate)}</span>
             <span class="update-tag">
               <span
                 class="update-dot"

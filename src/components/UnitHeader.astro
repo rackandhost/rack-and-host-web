@@ -10,11 +10,11 @@ interface Props {
 const { code, label, id, meta, led = 'none' } = Astro.props;
 ---
 
-<div class="uh">
+<div class="uh" data-unit-header>
   <span class="uh-code">{code}</span>
   <span id={id}>{label}</span>
   <span class="uf" aria-hidden="true"></span>
-  {meta && <span class="uh-meta">{meta}</span>}
+  {meta && <span class="uh-meta" data-unit-meta>{meta}</span>}
   {
     led !== 'none' && (
       <span class:list={['uh-led', { 'led-live': led === 'live' }]} aria-hidden="true" />

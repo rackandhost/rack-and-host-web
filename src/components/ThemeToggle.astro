@@ -74,7 +74,7 @@ const modes = [
     display: inline-flex;
     gap: 2px;
     padding: 3px;
-    border-radius: 9px;
+    border-radius: var(--r-btn);
     background: #0e0e0e;
     border: 1px solid #2a2a2a;
   }
@@ -88,7 +88,7 @@ const modes = [
     gap: 6px;
     padding: 0 10px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--r-md);
     background: transparent;
     color: #9a9a9a;
     font: 500 12px var(--font-mono);
@@ -136,8 +136,12 @@ const modes = [
       ? window.matchMedia('(prefers-color-scheme: light)')
       : null;
 
+  function isThemeMode(value: string | null | undefined): value is ThemeMode {
+    return typeof value === 'string' && VALID_MODES.has(value as ThemeMode);
+  }
+
   function normalizeMode(raw: string | null | undefined): ThemeMode {
-    return raw && VALID_MODES.has(raw as ThemeMode) ? (raw as ThemeMode) : 'dark';
+    return isThemeMode(raw) ? raw : 'dark';
   }
 
   function resolveTheme(mode: ThemeMode): 'dark' | 'light' {

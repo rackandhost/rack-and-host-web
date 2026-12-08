@@ -9,9 +9,16 @@ export interface ShowcaseScreenshot {
   dotBorder?: string;
   caption: string;
   src: string;
+  srcSet?: string;
   alt: string;
   width: number;
   height: number;
+}
+
+export interface ShowcaseHighlight {
+  code: string;
+  title: string;
+  copy: string;
 }
 
 export interface MandoShowcaseProps {
@@ -31,26 +38,12 @@ export interface MandoShowcaseProps {
   containerImage: string;
   chromeUrl?: string;
   logoSrc: string;
+  logoSrcSet?: string;
+  logoWidth?: number;
+  logoHeight?: number;
   screenshots: ShowcaseScreenshot[];
+  highlights: ShowcaseHighlight[];
 }
-
-const HIGHLIGHTS = [
-  {
-    code: '01 · Layout',
-    title: 'Sidebar or top bar',
-    copy: 'Both layouts ship in v3 and adapt to tablet and phone.',
-  },
-  {
-    code: '02 · Search',
-    title: 'Spotlight search',
-    copy: 'Press / to find an app or bookmark, or send the query to the web.',
-  },
-  {
-    code: '03 · Configurator',
-    title: 'Edit YAML through forms',
-    copy: 'Copy, download or save dashboard.yaml to the server.',
-  },
-];
 
 export default function MandoShowcase({
   unitId,
@@ -69,7 +62,11 @@ export default function MandoShowcase({
   containerImage,
   chromeUrl = 'mando.home.lan',
   logoSrc,
+  logoSrcSet,
+  logoWidth = 44,
+  logoHeight = 45,
   screenshots,
+  highlights,
 }: MandoShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -133,9 +130,10 @@ export default function MandoShowcase({
           <img
             className="ms-logo"
             src={logoSrc}
+            srcSet={logoSrcSet}
             alt={`${name} logo`}
-            width={44}
-            height={44}
+            width={logoWidth}
+            height={logoHeight}
             loading="eager"
             decoding="async"
           />
@@ -252,23 +250,27 @@ export default function MandoShowcase({
         <img
           className="ms-shot-img"
           src={activeShot.src}
+          srcSet={activeShot.srcSet}
           alt={activeShot.alt}
           width={activeShot.width}
           height={activeShot.height}
           loading="eager"
+          fetchPriority="high"
           decoding="async"
         />
       </div>
 
-      <ol className="ms-highlights">
-        {HIGHLIGHTS.map((item) => (
-          <li key={item.code}>
-            <p className="ms-hl-num">{item.code}</p>
-            <h3 className="ms-hl-title">{item.title}</h3>
-            <p className="ms-hl-copy">{item.copy}</p>
-          </li>
-        ))}
-      </ol>
+      {highlights.length > 0 && (
+        <ol className="ms-highlights">
+          {highlights.map((item) => (
+            <li key={item.code}>
+              <p className="ms-hl-num">{item.code}</p>
+              <h3 className="ms-hl-title">{item.title}</h3>
+              <p className="ms-hl-copy">{item.copy}</p>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

@@ -67,11 +67,8 @@
 }
 
 :root {
-  /* Theme-invariant brand, rack & product tokens */
+  /* Theme-invariant brand & product tokens */
   --led: #18FDC4;
-  --rack: #0B0B0C;
-  --unit: #161719;
-  --unit-edge: #2A2B2E;
   --status-warn: #E5A15A;
   --product-mando: #CBA6F7;
   --product-mando-ground: #1E1E2E;
@@ -103,7 +100,6 @@
   /* Layout & Grid */
   --container: 1280px;
   --gutter: clamp(20px, 4vw, 48px);
-  --section: clamp(64px, 8vw, 112px);
   --grid-size: 44px;
 
   /* Motion */

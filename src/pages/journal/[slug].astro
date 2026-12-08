@@ -1,72 +1,28 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPublishedJournalPosts } from '../../lib/content';
 
 interface Props {
   post: CollectionEntry<'journal'>;
 }
 
 export async function getStaticPaths() {
-  const posts = await getCollection('journal', ({ data }) => !data.draft);
+  const posts = await getPublishedJournalPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
   }));
 }
 
-function decodeBasicEntities(value: string): string {
-  return value
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-function buildOrderedToc(
-  source: string,
-  markdownHeadings: Array<{ depth: number; slug: string; text: string }>,
-): Array<{ id: string; label: string }> {
-  const stripped = source.replace(/```[\s\S]*?```/g, '');
-  const mdByText = new Map(
-    markdownHeadings
-      .filter((heading) => heading.depth === 2)
-      .map((heading) => [heading.text.trim(), heading.slug]),
-  );
-
-  const items: Array<{ offset: number; id: string; label: string }> = [];
-
-  for (const match of stripped.matchAll(/^##\s+(.+?)\s*$/gm)) {
-    const label = match[1].replace(/\s+#+\s*$/, '').trim();
-    const slug = mdByText.get(label);
-    if (slug && match.index !== undefined) {
-      items.push({ offset: match.index, id: slug, label });
-    }
-  }
-
-  for (const match of stripped.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/gi)) {
-    const idMatch = match[1].match(/\bid=["']([^"']+)["']/i);
-    if (!idMatch || match.index === undefined) continue;
-    const label = decodeBasicEntities(match[2].replace(/<[^>]*>/g, '').trim());
-    items.push({ offset: match.index, id: idMatch[1], label });
-  }
-
-  items.sort((a, b) => a.offset - b.offset);
-
-  const seen = new Set<string>();
-  return items
-    .filter((entry) => {
-      if (!entry.id || seen.has(entry.id)) return false;
-      seen.add(entry.id);
-      return true;
-    })
-    .map(({ id, label }) => ({ id, label }));
-}
-
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = buildOrderedToc(post.body ?? '', headings);
+const toc =
+  post.data.toc ??
+  headings
+    .filter((heading) => heading.depth === 2)
+    .map((heading) => ({ id: heading.slug, label: heading.text }));
 ---
 
 <ArticleLayout

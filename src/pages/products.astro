@@ -1,18 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import PageHero from '../components/PageHero.astro';
 import UnitHeader from '../components/UnitHeader.astro';
+import { getOrderedProducts } from '../lib/content';
+import { formatShortDate } from '../lib/format';
 
-const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const products = await getOrderedProducts();
 const promisesCode = `U${String(products.length + 1).padStart(2, '0')}`;
-
-const shortDate = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 const promises = [
   {
@@ -48,21 +44,12 @@ const promises = [
   description="Open-source products from Rack&Host. Each one gets its own name, home and release notes."
   onlineUnits={products.length}
 >
-  <section class="hero-grid products-hero" aria-labelledby="products-title">
-    <div class="wrap products-hero-inner">
-      <p class="eyebrow">
-        <span class="eyebrow-led" aria-hidden="true"></span>
-        Products
-      </p>
-      <h1 id="products-title" class="products-title">
-        Each one gets its own name, home and release notes.
-      </h1>
-      <p class="products-lead">
-        Our products stand on their own, with their own site, docs, repository and colours.
-        Rack&amp;Host is what they have in common: how they are designed, built and looked after.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    id="products-title"
+    eyebrow="Products"
+    title="Each one gets its own name, home and release notes."
+    lead="Our products stand on their own, with their own site, docs, repository and colours. Rack&Host is what they have in common: how they are designed, built and looked after."
+  />
 
   {
     products.map((product, index) => {
@@ -89,7 +76,9 @@ const promises = [
                   src={product.data.logo}
                   alt={`${product.data.name} logo`}
                   width={52}
-                  height={52}
+                  densities={[1, 2]}
+                  quality={95}
+                  loading={index === 0 ? 'eager' : 'lazy'}
                 />
                 <div>
                   <p class="product-name">{product.data.name}</p>
@@ -106,7 +95,7 @@ const promises = [
                 <div>
                   <dt>Latest</dt>
                   <dd>
-                    {product.data.version} · {shortDate.format(product.data.releaseDate)}
+                    {product.data.version} · {formatShortDate(product.data.releaseDate)}
                   </dd>
                 </div>
                 <div>
@@ -159,22 +148,28 @@ const promises = [
               </div>
             </div>
             <figure class="product-figure">
-              <div class="product-shot">
-                <div class="product-chrome" aria-hidden="true">
-                  <span class="product-chrome-dot" />
-                  <span class="product-chrome-dot" />
-                  <span class="product-chrome-url">{`${product.id}.home.lan`}</span>
-                </div>
+              <BrowserFrame url={`${product.id}.home.lan`}>
                 <Image
                   src={product.data.heroScreenshot}
                   alt={product.data.heroScreenshotAlt}
                   width={1600}
+                  densities={[1, 2]}
+                  format="webp"
+                  quality={95}
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined}
                 />
-              </div>
+              </BrowserFrame>
               <div class="product-thumbs">
                 {product.data.screenshots.map((shot) => (
-                  <Image src={shot.image} alt={shot.alt} width={480} loading={index === 0 ? 'eager' : 'lazy'} />
+                  <Image
+                    src={shot.image}
+                    alt={shot.alt}
+                    width={480}
+                    densities={[1, 2]}
+                    quality={92}
+                    loading="lazy"
+                  />
                 ))}
               </div>
               <figcaption>{product.data.screenshotCaption}</figcaption>
@@ -215,48 +210,6 @@ const promises = [
 </BaseLayout>
 
 <style>
-  .products-hero {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .products-hero-inner {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 80px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--text-2);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .eyebrow-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .products-title {
-    max-width: 18ch;
-    margin: 20px 0 0;
-    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
-    letter-spacing: -0.045em;
-  }
-
-  .products-lead {
-    max-width: 58ch;
-    margin: 24px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
-  }
-
   .product-section {
     padding-top: clamp(56px, 7vw, 96px);
   }
@@ -277,7 +230,7 @@ const promises = [
 
   .product-logo {
     width: 52px;
-    height: 52px;
+    height: auto;
     border-radius: 13px;
   }
 
@@ -367,43 +320,6 @@ const promises = [
 
   .product-figure {
     margin: 0;
-  }
-
-  .product-shot {
-    overflow: hidden;
-    border: 1px solid rgba(205, 214, 244, 0.16);
-    border-radius: 12px;
-    background: #1e1e2e;
-    box-shadow: var(--shadow);
-  }
-
-  .product-chrome {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 32px;
-    padding: 0 12px;
-    border-bottom: 1px solid rgba(205, 214, 244, 0.1);
-  }
-
-  .product-chrome-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #45475a;
-  }
-
-  .product-chrome-url {
-    margin-left: 8px;
-    color: #a6adc8;
-    font: 400 12px / 1 var(--font-mono);
-  }
-
-  .product-shot img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
   }
 
   .product-thumbs {

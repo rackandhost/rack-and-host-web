@@ -1,54 +1,66 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import UnitHeader from '../components/UnitHeader.astro';
+import { SITE } from '../data/site';
+import { getOrderedProducts } from '../lib/content';
+
+const products = await getOrderedProducts();
+const primaryProduct = products[0];
+const productName = primaryProduct?.data.name ?? 'Mando';
+const productHref = primaryProduct?.data.href ?? 'https://getmando.rackandhost.com';
+const productDomain = primaryProduct?.data.domain ?? 'getmando.rackandhost.com';
+const productRepoHref = primaryProduct?.data.repoHref ?? `${SITE.links.github}/getmando`;
+const productIssuesHref = `${productRepoHref}/issues`;
+const productIssuesHandle = `${productRepoHref.split('/').pop() ?? 'getmando'} / issues`;
 
 const ways = [
   {
     label: 'Use',
-    title: 'Try Mando',
+    title: `Try ${productName}`,
     copy: 'One Docker image or the Kustomize base on Kubernetes, and your dashboard is up.',
-    handle: 'getmando.rackandhost.com',
-    href: 'https://getmando.rackandhost.com',
+    handle: productDomain,
+    href: productHref,
     external: true,
   },
   {
     label: 'Contribute',
     title: 'Send a pull request',
     copy: 'Code, docs, translations, themes. Read the README, pick something and say hi in the issue first.',
-    handle: 'github.com/rackandhost',
-    href: 'https://github.com/rackandhost',
+    handle: SITE.links.githubHandle,
+    href: SITE.links.github,
     external: true,
   },
   {
     label: 'Report',
     title: 'File an issue',
     copy: 'Found a bug or something confusing? A clear issue is one of the most useful things you can give us.',
-    handle: 'getmando / issues',
-    href: 'https://github.com/rackandhost/getmando/issues',
+    handle: productIssuesHandle,
+    href: productIssuesHref,
     external: true,
   },
   {
     label: 'Feedback',
     title: 'Tell us what you think',
     copy: 'Ideas, rough edges, what your dashboard looks like. Feedback shapes the roadmap.',
-    handle: 'getmando / issues',
-    href: 'https://github.com/rackandhost/getmando/issues',
+    handle: productIssuesHandle,
+    href: productIssuesHref,
     external: true,
   },
   {
     label: 'Support',
     title: 'Buy us a coffee',
     copy: 'No investors, no ads. If our software saves you time, this keeps the studio independent.',
-    handle: 'buymeacoffee.com/rackandhost',
-    href: 'https://www.buymeacoffee.com/rackandhost',
+    handle: SITE.links.buyMeACoffeeHandle,
+    href: SITE.links.buyMeACoffee,
     external: true,
   },
   {
     label: 'Follow',
     title: 'Subscribe to the journal',
     copy: 'Releases and longer write-ups in your RSS reader. No email required.',
-    handle: '/rss.xml',
-    href: '/rss.xml',
+    handle: SITE.links.rss,
+    href: SITE.links.rss,
     external: false,
   },
 ];
@@ -58,21 +70,21 @@ const channels = [
     name: 'GitHub',
     text: 'Source, issues and releases for every product.',
     handle: 'rackandhost',
-    href: 'https://github.com/rackandhost',
+    href: SITE.links.github,
     external: true,
   },
   {
     name: 'Journal RSS',
     text: 'Every update, in any feed reader.',
-    handle: '/rss.xml',
-    href: '/rss.xml',
+    handle: SITE.links.rss,
+    href: SITE.links.rss,
     external: false,
   },
   {
     name: 'Buy Me a Coffee',
     text: 'Support independent development.',
     handle: 'rackandhost',
-    href: 'https://www.buymeacoffee.com/rackandhost',
+    href: SITE.links.buyMeACoffee,
     external: true,
   },
 ];
@@ -81,20 +93,14 @@ const channels = [
 <BaseLayout
   title="Rack&Host — Community"
   description="Everything Rack&Host makes is open source. Here is how to use it, improve it and keep it independent."
+  onlineUnits={products.length}
 >
-  <section class="hero-grid community-hero" aria-labelledby="community-title">
-    <div class="wrap community-hero-inner">
-      <p class="eyebrow">
-        <span class="eyebrow-led" aria-hidden="true"></span>
-        Community
-      </p>
-      <h1 id="community-title" class="community-title">Pull up a chair. Bring a patch.</h1>
-      <p class="community-lead">
-        Everything we make is open source, and most of what we learn gets shared. Here is how to
-        use it, improve it and keep it independent.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    id="community-title"
+    eyebrow="Community"
+    title="Pull up a chair. Bring a patch."
+    lead="Everything we make is open source, and most of what we learn gets shared. Here is how to use it, improve it and keep it independent."
+  />
 
   <section class="wrap community-section" aria-labelledby="c1">
     <UnitHeader code="U01" label="Ways in" id="c1" />
@@ -156,48 +162,6 @@ const channels = [
 </BaseLayout>
 
 <style>
-  .community-hero {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .community-hero-inner {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 80px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--text-2);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .eyebrow-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .community-title {
-    max-width: 18ch;
-    margin: 20px 0 0;
-    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
-    letter-spacing: -0.045em;
-  }
-
-  .community-lead {
-    max-width: 58ch;
-    margin: 24px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
-  }
-
   .community-section {
     padding-top: clamp(56px, 7vw, 96px);
   }

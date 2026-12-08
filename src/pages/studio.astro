@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import UnitHeader from '../components/UnitHeader.astro';
+import { SITE } from '../data/site';
 
 const principles = [
   {
@@ -50,21 +52,12 @@ const nameParts = [
   title="Rack&Host — Studio"
   description="Rack&Host is an independent software studio building products, developer tools and software for the self-hosting ecosystem."
 >
-  <section class="hero-grid studio-hero" aria-labelledby="studio-title">
-    <div class="wrap studio-hero-inner">
-      <p class="eyebrow">
-        <span class="eyebrow-led" aria-hidden="true"></span>
-        Studio
-      </p>
-      <h1 id="studio-title" class="studio-title">
-        A small studio for software we would actually use.
-      </h1>
-      <p class="studio-lead">
-        Rack&amp;Host is an independent software studio. We build products, developer tools and
-        software for the self-hosting ecosystem, and only things we want to run ourselves.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    id="studio-title"
+    eyebrow="Studio"
+    title="A small studio for software we would actually use."
+    lead="Rack&Host is an independent software studio. We build products, developer tools and software for the self-hosting ecosystem, and only things we want to run ourselves."
+  />
 
   <section class="wrap studio-section" aria-labelledby="s1">
     <UnitHeader code="U01" label="Why we exist" />
@@ -147,13 +140,13 @@ const nameParts = [
         <p class="contact-copy">
           Bugs and feature ideas are best as <a
             class="inline-link"
-            href="https://github.com/rackandhost"
+            href={SITE.links.github}
             target="_blank"
             rel="noopener noreferrer">GitHub issues</a
           >. Anything else, including press, write to us.
         </p>
         <div class="contact-actions">
-          <a class="btn btn-primary" href="mailto:hello@rackandhost.com">hello@rackandhost.com</a>
+          <a class="btn btn-primary" href={`mailto:${SITE.emails.hello}`}>{SITE.emails.hello}</a>
           <a class="btn btn-secondary" href="/press">Press kit</a>
         </div>
       </div>
@@ -162,48 +155,6 @@ const nameParts = [
 </BaseLayout>
 
 <style>
-  .studio-hero {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .studio-hero-inner {
-    padding-top: clamp(48px, 6vw, 88px);
-    padding-bottom: clamp(48px, 6vw, 80px);
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    color: var(--text-2);
-    font: 500 12px / 1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .eyebrow-led {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .studio-title {
-    max-width: 18ch;
-    margin: 20px 0 0;
-    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
-    letter-spacing: -0.045em;
-  }
-
-  .studio-lead {
-    max-width: 58ch;
-    margin: 24px 0 0;
-    color: var(--text-2);
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
-  }
-
   .studio-section {
     padding-top: clamp(56px, 7vw, 96px);
   }

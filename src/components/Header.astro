@@ -1,13 +1,7 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import ThemeToggle from './ThemeToggle.astro';
-
-const navLinks = [
-  { href: '/products', label: 'Products' },
-  { href: '/journal', label: 'Journal' },
-  { href: '/studio', label: 'Studio' },
-  { href: '/community', label: 'Community' },
-  { href: '/press', label: 'Press' },
-] as const;
+import { NAV_LINKS, SITE } from '../data/site';
 
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
@@ -18,49 +12,13 @@ function isCurrent(href: string): boolean {
 
 <header class="site-hdr">
   <div class="wrap hdr-inner">
-    <a href="/" class="hdr-brand" aria-label="Rack&Host, home">
-      <svg
-        class="hdr-wm"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 -8 640 98"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <g transform="translate(0 -6) scale(1.15)">
-          <mask id="rhm-hdr" maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
-            <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
-            <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
-            <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-            <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
-            <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-            <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
-            <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
-          </mask>
-          <g fill="#F2F2F2" mask="url(#rhm-hdr)">
-            <rect x="0" y="0" width="96" height="20" rx="5"></rect>
-            <rect x="0" y="30" width="96" height="20" rx="5"></rect>
-            <rect x="0" y="60" width="96" height="20" rx="5"></rect>
-          </g>
-          <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
-          <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
-        </g>
-        <text
-          x="136"
-          y="76"
-          font-size="100"
-          font-family="Manrope Variable, Manrope, sans-serif"
-          font-weight="450"
-          letter-spacing="-3"
-          fill="#F2F2F2"
-        >
-          Rack&amp;Host
-        </text>
-      </svg>
+    <a href="/" class="hdr-brand" aria-label={`${SITE.name}, home`}>
+      <BrandLogo variant="horizontal-dark" maskId="rhm-hdr" class="hdr-wm" />
     </a>
 
     <nav aria-label="Primary" class="nav-x">
       {
-        navLinks.map((item) => {
+        NAV_LINKS.map((item) => {
           const active = isCurrent(item.href);
           return (
             <a
@@ -78,11 +36,11 @@ function isCurrent(href: string): boolean {
     <div class="hdr-actions">
       <ThemeToggle />
       <a
-        href="https://github.com/rackandhost"
+        href={SITE.links.github}
         class="nav-x hdr-gh"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Rack&Host on GitHub"
+        aria-label={`${SITE.name} on GitHub`}
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path
@@ -95,7 +53,7 @@ function isCurrent(href: string): boolean {
         <summary class="mnav-trigger">Menu</summary>
         <nav aria-label="Primary, mobile" class="mnav-panel">
           {
-            navLinks.map((item) => {
+            NAV_LINKS.map((item) => {
               const active = isCurrent(item.href);
               return (
                 <a
@@ -110,7 +68,7 @@ function isCurrent(href: string): boolean {
           }
           <a
             class="nl"
-            href="https://github.com/rackandhost"
+            href={SITE.links.github}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -148,7 +106,7 @@ function isCurrent(href: string): boolean {
     text-decoration: none;
   }
 
-  .hdr-wm {
+  .hdr-brand :global(.hdr-wm) {
     overflow: visible;
     display: block;
     height: 28px;
@@ -198,7 +156,7 @@ function isCurrent(href: string): boolean {
     height: 44px;
     display: grid;
     place-items: center;
-    border-radius: 9px;
+    border-radius: var(--r-btn);
     border: 1px solid #2a2a2a;
     color: #e6e6e6;
     transition:
@@ -221,7 +179,7 @@ function isCurrent(href: string): boolean {
     display: inline-flex;
     align-items: center;
     padding: 0 12px;
-    border-radius: 9px;
+    border-radius: var(--r-btn);
     border: 1px solid #2a2a2a;
     color: #e6e6e6;
     font: 500 12px var(--font-mono);
@@ -272,25 +230,35 @@ function isCurrent(href: string): boolean {
       padding: 0 10px;
     }
 
-    .hdr-wm {
+    .hdr-brand :global(.hdr-wm) {
       height: 20px;
     }
   }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLDetailsElement>('[data-mobile-nav]').forEach((details) => {
+  const mobileNavs = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('[data-mobile-nav]'),
+  );
+
+  if (mobileNavs.length > 0) {
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && details.open) {
-        details.open = false;
-        details.querySelector<HTMLElement>('summary')?.focus();
+      if (event.key !== 'Escape') return;
+      for (const details of mobileNavs) {
+        if (details.open) {
+          details.open = false;
+          details.querySelector<HTMLElement>('summary')?.focus();
+        }
       }
     });
 
     document.addEventListener('click', (event) => {
-      if (details.open && event.target instanceof Node && !details.contains(event.target)) {
-        details.open = false;
+      if (!(event.target instanceof Node)) return;
+      for (const details of mobileNavs) {
+        if (details.open && !details.contains(event.target)) {
+          details.open = false;
+        }
       }
     });
-  });
+  }
 </script>

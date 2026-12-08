@@ -1,17 +1,15 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getCollection } from 'astro:content';
+import { SITE } from '../data/site';
+import { getPublishedJournalPosts } from '../lib/content';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  );
+  const posts = await getPublishedJournalPosts();
 
   return rss({
-    title: 'Rack&Host Journal',
-    description:
-      'Product updates, engineering, design and the rest of building small software in public.',
-    site: context.site ?? new URL('https://rackandhost.com'),
+    title: SITE.journalTitle,
+    description: SITE.journalDescription,
+    site: context.site ?? new URL(SITE.url),
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

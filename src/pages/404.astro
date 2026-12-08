@@ -1,8 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { getOrderedProducts } from '../lib/content';
 
-const products = (await getCollection('products')).sort((a, b) => a.data.slot - b.data.slot);
+const products = await getOrderedProducts();
 const primaryUnit = products[0];
 const primaryCode = primaryUnit?.data.unitId ?? 'UNIT-01';
 const primaryLabel = primaryUnit
@@ -11,8 +12,9 @@ const primaryLabel = primaryUnit
 ---
 
 <BaseLayout
-  title="Rack&Host — Page not found"
+  title={`${SITE.name} — Page not found`}
   description="This unit isn't in the rack. The page you were looking for has moved or never existed."
+  onlineUnits={products.length}
   noindex
 >
   <section class="hero-grid notfound-hero" aria-labelledby="notfound-title">
@@ -220,7 +222,7 @@ const primaryLabel = primaryUnit
   }
 
   .nf-value {
-    color: #4a4a4f;
+    color: #8c8c8c;
     font: 500 11px / 1 var(--font-mono);
     white-space: nowrap;
   }
