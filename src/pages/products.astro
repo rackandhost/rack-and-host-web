@@ -163,7 +163,7 @@ const promises = [
                 <div class="product-chrome" aria-hidden="true">
                   <span class="product-chrome-dot" />
                   <span class="product-chrome-dot" />
-                  <span class="product-chrome-url">{product.data.domain}</span>
+                  <span class="product-chrome-url">{`${product.id}.home.lan`}</span>
                 </div>
                 <Image
                   src={product.data.heroScreenshot}
@@ -174,7 +174,7 @@ const promises = [
               </div>
               <div class="product-thumbs">
                 {product.data.screenshots.map((shot) => (
-                  <Image src={shot.image} alt={shot.alt} width={480} loading="lazy" />
+                  <Image src={shot.image} alt={shot.alt} width={480} loading={index === 0 ? 'eager' : 'lazy'} />
                 ))}
               </div>
               <figcaption>{product.data.screenshotCaption}</figcaption>
@@ -401,6 +401,7 @@ const promises = [
 
   .product-shot img {
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
   }
@@ -414,6 +415,7 @@ const promises = [
 
   .product-thumbs img {
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     border: 1px solid var(--line);
