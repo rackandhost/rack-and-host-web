@@ -2,12 +2,13 @@
 
 ## 1. High-Fidelity Image Delivery (`astro:assets` & Sharp on Astro `7.4.14`)
 Verified against installed `astro@7.4.14` (`node_modules/astro/dist/assets/services/sharp.js`), Context7 `/withastro/docs`, `https://docs.astro.build/en/guides/images/`, and `https://web.dev/`:
-- **Root cause of blurriness:** Source screenshots in `src/assets/` (`mando-v3-dashboard-mocha.jpg`, `mando-v3-dark.jpg`, `mando-v3-light.jpg`, `mando-v3-configurator.jpg`) are `1600×1000` JPEGs (`99–173 KB`) exported from the design project. Passing them through `<Image width={1600} />` or `getImage({ width: 1600, format: 'webp' })` re-encodes already-compressed JPEGs into default lossy WebP (`43–77 KB`), blurring fine UI typography and icons.
-- **Global Sharp Encoder Defaults (`astro.config.mjs`):**
-  - Configure `image.service.config` (`webp: { effort: 6 }`, `jpeg: { mozjpeg: true }`, `png: { compressionLevel: 9 }`) for downscaled raster outputs while keeping per-component `quality` props authoritative.
-- **Full-size `1600×1000` screenshots (Home `MandoShowcase`, `/products` hero shot, `/journal/mando-v3-0-0` hero):**
-  - Serve the untouched Vite-hashed `ImageMetadata.src` (`width={1600} height={1000}`) directly on `<img>` elements so Astro emits the original hashed asset without a second lossy JPEG-to-WebP encoding pass.
-  - Keep `public/press/` originals completely untouched for direct press-kit downloads.
+- **Root cause of blurriness:** Original design export screenshots (`98–172 KB`, `1600×1000` `4:2:0` JPEGs) suffered from initial chroma subsampling on small 10–12px UI typography and double JPEG→WebP compression, and lacked a `2x` HiDPI variant for Retina screens (`1084px` CSS container × `2x` DPR = `2168` physical px).
+- **2x Retina PNG Masters & Global Sharp Encoder Defaults (`astro.config.mjs`):**
+  - Replace the lossy `1600×1000` JPEG masters in `src/assets/` and `public/press/` with crisp `3200×2000` (`2x`) lossless PNG captures generated from Mando `v3.0.0`.
+  - Configure `image.service.config` (`webp: { effort: 6, alphaQuality: 95, smartSubsample: true }`, `jpeg: { mozjpeg: true }`, `png: { compressionLevel: 9 }`) while keeping per-component `quality` props authoritative.
+- **Responsive `1x`/`2x` Screenshots (Home `MandoShowcase`, `/products` hero shot, `/journal/mando-v3-0-0` hero):**
+  - Emit responsive `1x` (`1600×1000`) + `2x` (`3200×2000`) high-quality WebP (`quality: 95`, `smartSubsample: true`) with `srcset` (`1x, 2x`) on Home (`getImage` passed to `MandoShowcase.tsx`), `/products` (`<Image width={1600} densities={[1, 2]} format="webp" quality={95} />`), and `/journal/mando-v3-0-0` (`ArticleLayout.astro`).
+  - Keep `public/press/mando-v3-*.png` (`3200×2000` lossless PNGs) completely untouched for direct press-kit downloads.
 - **Proportional HiDPI Raster Logos & Downscaled Thumbnails:**
   - `mando-logo.png` is `882×898` (aspect ratio `~0.982:1`, not exact `1:1`). Always specify only `width` (or proportional `height`) to avoid ~1.8% distortion:
     - Home `MandoShowcase` (`44px` display): pass both `logoSrc` (`1x` `44px`) and `logoSrcSet` (`1x` + `2x` `88px` at `quality: 95`) generated via `getImage` in `index.astro`, with proportional `logoWidth` / `logoHeight`.

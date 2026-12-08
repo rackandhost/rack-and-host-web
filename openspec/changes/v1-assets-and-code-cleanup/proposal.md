@@ -7,10 +7,10 @@ After shipping V1 (`rack-and-host-web-v1`), a thorough pre-production QA, media,
 3. **Technical SEO & QA test coverage gaps:** `public/robots.txt`, `theme-color`, `og:image:*` dimensions/alt, `twitter:image:alt`, and `article:published_time` are missing while `404.html` emits a `canonical` link alongside `noindex`; `MandoShowcase.tsx` and `PressCopyButton.tsx` have zero unit tests; and Playwright E2E checks lack automated `axe-core` WCAG 2.2 AA auditing across `dark` and `light` themes as well as interactive flow, media-integrity, and `prefers-reduced-motion` assertions.
 
 ## What Changes
-- Upgrade Astro `7.4.14` image delivery (`image.service.config` Sharp defaults, untouched hashed `1600×1000` `ImageMetadata.src` screenshots, proportional `1x`/`2x` HiDPI logos and thumbnails at `quality >= 92`, and `fetchpriority="high"` / `loading` alignment) while keeping `public/press/` downloads untouched.
+- Upgrade Astro `7.4.14` image delivery (`image.service.config` Sharp defaults including `smartSubsample: true`, lossless `3200×2000` PNG Mando screenshot masters captured from `getmando` `v3.0.0` compiled to responsive `1x` `1600×1000` and `2x` `3200×2000` WebP at `quality >= 95`, proportional `1x`/`2x` HiDPI logos and thumbnails at `quality >= 92`, and `fetchpriority="high"` / `loading` alignment), and publish the matching lossless `3200×2000` PNG downloads in `public/press/`.
 - Centralize studio metadata (`src/data/site.ts`), date formatting (`src/lib/format.ts`), and collection queries (`src/lib/content.ts`).
 - Move Mando showcase highlights and screenshot metadata into the typed `products` Content Collection (`src/content.config.ts`, `src/content/products/mando.md`) and prune unused `journal` fields (`externalUrl`).
-- Extract shared UI components (`BrandLogo.astro`, `PageHero.astro`, `BrowserFrame.astro`) and simplify `Header`, `Footer`, `ThemeToggle`, `BaseLayout`, `UnitHeader`, `journal/[slug].astro` (native `satteri` headings + optional typed frontmatter `toc`), `journal/index.astro`, `rss.xml.ts`, and `404.astro`.
+- Extract shared UI components (`BrandLogo.astro`, `PageHero.astro`, `BrowserFrame.astro`) and simplify `Header`, `Footer`, `ThemeToggle`, `BaseLayout`, `UnitHeader`, `journal/[slug].astro` (native `render(post).headings` + optional typed frontmatter `toc`), `journal/index.astro`, `rss.xml.ts`, and `404.astro`.
 - Add technical SEO metadata (`public/robots.txt`, `theme-color`, `og:image:width/height/alt`, `twitter:image:alt`, `article:published_time`, omitting `canonical` on `noindex` 404).
 - Prune unused CSS aliases in `src/styles/global.css`, align hardcoded values with `src/styles/tokens.css`, clean redundant `--exclude` flags in `package.json`, add unit tests (`MandoShowcase`, `PressCopyButton`, `src/lib/*`), install `@axe-core/playwright` (`devDependencies`, MPL-2.0 compatible with GPL-3.0, explicitly approved by the user and excluded from `dist/`) for dark/light WCAG 2.2 AA E2E verification alongside interactive, SEO, and media-integrity checks, and refresh `AGENTS.md` OpenSpec references.
 
@@ -18,7 +18,7 @@ After shipping V1 (`rack-and-host-web-v1`), a thorough pre-production QA, media,
 Restore full visual sharpness across all Mando screenshots, logos, and thumbnails, eliminate duplicated/ad-hoc/dead code, complete pre-launch technical SEO, and achieve QA-grade automated test and WCAG 2.2 AA coverage — preserving 100% visual, copy, and security parity with the canonical V1 specifications in `openspec/specs/`.
 
 ## Scope
-- **High-Fidelity Media Pipeline:** Sharp global config, untouched `1600×1000` screenshot delivery in Home `MandoShowcase`, `/products`, and `/journal/mando-v3-0-0`, proportional `densities={[1, 2]}` (`quality >= 92`) for `mando-logo.png` and `/products` thumbnails, and proper LCP `fetchpriority="high"` / `loading` hints.
+- **High-Fidelity Media Pipeline:** Sharp global config (`effort: 6`, `alphaQuality: 95`, `smartSubsample: true`), lossless `3200×2000` PNG masters delivering responsive `1x` (`1600×1000`) and `2x` (`3200×2000`) WebP (`quality >= 95`) in Home `MandoShowcase`, `/products`, and `/journal/mando-v3-0-0`, matching lossless `3200×2000` PNG downloads in `public/press/`, proportional `densities={[1, 2]}` (`quality >= 92`) for `mando-logo.png` and `/products` thumbnails, and proper LCP `fetchpriority="high"` / `loading` hints.
 - **Single Source of Truth:** `src/data/site.ts`, `src/lib/format.ts`, `src/lib/content.ts`, and enriched `products` schema driving `MandoShowcase`, `/products`, `/press`, `/community`, `Header`, and `Footer`.
 - **Shared UI Components & Native TOC:** `BrandLogo.astro`, `PageHero.astro`, `BrowserFrame.astro`; native `render(post).headings` with optional typed frontmatter `toc` override in `journal/[slug].astro` without regex HTML scraping; clean event listeners and `data-*` hooks.
 - **Technical SEO & QA Verification:** `public/robots.txt`, head meta completeness, dead-code/CSS cleanup, unit tests (`tests/mando-showcase.test.tsx`, `tests/press-copy.test.tsx`, `tests/lib.test.ts`), Playwright + `@axe-core/playwright` WCAG 2.2 AA dark/light & media-integrity E2E suite, `GLM` security audit, and `hydrogen` + `Gemini` final review.
@@ -27,7 +27,7 @@ Restore full visual sharpness across all Mando screenshots, logos, and thumbnail
 - Internationalization (i18n / multi-locale routing).
 - Backend APIs, forms, newsletter servers, or headless CMS integration.
 - Adding new pages, new products beyond `UNIT-01` Mando, or visual redesigns altering the approved V1 layout and copy.
-- Replacing source assets outside the existing `.zip` archives or adding container/deployment configs (`Dockerfile`, `nginx.conf`, etc.).
+- Adding container/deployment configs (`Dockerfile`, `nginx.conf`, etc.) or altering the approved visual layouts and copy beyond the user-approved `3200×2000` `getmando` `v3.0.0` screenshot masters.
 
 ## Multi-Model Ownership
 - **Orchestrator & Implementer (`Gemini` + `hydrogen`):** Architecture, Context7/official-docs verification, incremental implementation (`C01`–`C10`), checkpoint `CP1`, and final V1 closure `CP2`.

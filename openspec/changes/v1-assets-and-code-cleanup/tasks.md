@@ -8,7 +8,7 @@
 
 ## Phase 1: Single Source of Truth, Shared Primitives & High-Fidelity Images
 
-- [ ] **C01: Centralize studio metadata, date formatting, and collection helpers**
+- [x] **C01: Centralize studio metadata, date formatting, and collection helpers**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `incremental-implementation`, `code-simplification`
   - **Depends on:** Approved OpenSpec (`v1-assets-and-code-cleanup`)
@@ -19,7 +19,7 @@
   - **Verify:** `mise run check && mise run lint`
   - **Handoff:** `Gemini` → `C02`, `C03`
 
-- [ ] **C02: Move showcase highlights/screenshot metadata into `products` schema and update `journal` schema**
+- [x] **C02: Move showcase highlights/screenshot metadata into `products` schema and update `journal` schema**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `source-driven-development`, `incremental-implementation`
   - **Depends on:** `C01`
@@ -30,7 +30,7 @@
   - **Verify:** `mise run check && mise run lint && mise run test`
   - **Handoff:** `Gemini` → `C04`
 
-- [ ] **C03: Extract shared `BrandLogo`, `PageHero`, and `BrowserFrame` components**
+- [x] **C03: Extract shared `BrandLogo`, `PageHero`, and `BrowserFrame` components**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `code-simplification`, `incremental-implementation`
   - **Depends on:** `C01`
@@ -41,29 +41,29 @@
   - **Verify:** `mise run check && mise run lint`
   - **Handoff:** `Gemini` → `C05`, `C06`
 
-- [ ] **C04: Upgrade image delivery pipeline for crisp screenshots, proportional HiDPI logos, and LCP hints**
+- [x] **C04: Upgrade image delivery pipeline for crisp screenshots, proportional HiDPI logos, and LCP hints**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `source-driven-development`, `frontend-ui-engineering`, `performance-optimization`
   - **Depends on:** `C02`
   - **Docs (Context7 + Official):** Check `astro` version in `package.json`, query Context7 `/withastro/docs` (`astro:assets`, `<Image />`, `getImage`, `densities`, `quality`), cross-checked against `https://docs.astro.build/en/guides/images/` and Sharp service defaults in `astro.config.mjs`.
   - **Spec Refs:** `openspec/changes/v1-assets-and-code-cleanup/specs/build-and-security/spec.md`, `openspec/changes/v1-assets-and-code-cleanup/design.md`
   - **Files (5):** `astro.config.mjs`, `src/components/MandoShowcase.tsx`, `src/pages/index.astro`, `src/pages/products.astro`, `src/layouts/ArticleLayout.astro`
-  - **Acceptance:** `astro.config.mjs` sets `image.service.config` Sharp encoder defaults; full-size `1600×1000` Mando screenshots serve untouched Vite-hashed `ImageMetadata.src` without double lossy JPEG→WebP re-encoding; `MandoShowcase.tsx` renders crisp `1x`/`2x` `logoSrc` + `logoSrcSet` with proportional height and `fetchpriority="high"`; `/products` renders proportional `width={52}` `densities={[1, 2]}` `quality={95}` `loading="eager"` logo, `loading="eager" fetchpriority="high"` hero shot, and `loading="lazy"` `width={480} densities={[1, 2]} quality={92}` thumbnails; `ArticleLayout.astro` renders `loading="eager" fetchpriority="high"` untouched `1600×1000` hero image.
+  - **Acceptance:** `astro.config.mjs` sets `image.service.config` Sharp encoder defaults; lossless `3200×2000` PNG Mando screenshot masters compile to responsive `1x` (`1600×1000`) and `2x` (`3200×2000`) WebP (`quality: 95`, `smartSubsample: true`) with `srcset`; `MandoShowcase.tsx` renders crisp `1x`/`2x` `logoSrc` + `logoSrcSet` with proportional height and `fetchpriority="high"`; `/products` renders proportional `width={52}` `densities={[1, 2]}` `quality={95}` `loading="eager"` logo, `loading="eager" fetchpriority="high"` hero shot, and `loading="lazy"` `width={480} densities={[1, 2]} quality={92}` thumbnails; `ArticleLayout.astro` renders `loading="eager" fetchpriority="high"` responsive `1x`/`2x` (`1600×1000` / `3200×2000`) WebP hero image.
   - **Verify:** `mise run check && mise run lint && mise run build` (inspect `dist/index.html`, `dist/products/index.html`, `dist/journal/mando-v3-0-0/index.html`, `dist/_astro/`)
   - **Handoff:** Orchestrator (`hydrogen`) → `CP1`
 
-- [ ] **CP1: Checkpoint Media Quality, Data Model & Shared Primitives**
+- [x] **CP1: Checkpoint Media Quality, Data Model & Shared Primitives**
   - **Role / Model:** Orchestrator (`hydrogen` verification → `Gemini` approval)
   - **Skills:** `code-review-and-quality`
   - **Depends on:** `C01`, `C02`, `C03`, `C04`
-  - **Acceptance:** Confirm built HTML serves untouched `1600×1000` screenshot assets (no double lossy WebP re-encoding), proportional `2x` HiDPI logos/thumbnails emit cleanly with `srcset`, `content.config.ts` and shared modules pass strict checks, and `test` + `build` pass.
+  - **Acceptance:** Confirm built HTML serves crisp responsive `1x`/`2x` (`1600×1000` / `3200×2000`) WebP screenshot assets from lossless `3200×2000` PNG masters, proportional `2x` HiDPI logos/thumbnails emit cleanly with `srcset`, `content.config.ts` and shared modules pass strict checks, and `test` + `build` pass.
   - **Verify:** `mise run check && mise run lint && mise run test && mise run build`
 
 ---
 
 ## Phase 2: Component, Page & Technical SEO Refactoring
 
-- [ ] **C05: Refactor `Header`, `Footer`, `ThemeToggle`, `BaseLayout`, and `UnitHeader` + SEO meta**
+- [x] **C05: Refactor `Header`, `Footer`, `ThemeToggle`, `BaseLayout`, and `UnitHeader` + SEO meta**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `code-simplification`, `accessibility-engineering`
   - **Depends on:** `CP1`
@@ -74,7 +74,7 @@
   - **Verify:** `mise run check && mise run lint && mise run build`
   - **Handoff:** `Gemini` → `C06`, `C07`, `C08`
 
-- [ ] **C06: Refactor `index`, `products`, `studio`, `community`, and `press` pages**
+- [x] **C06: Refactor `index`, `products`, `studio`, `community`, and `press` pages**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `frontend-ui-engineering`, `code-simplification`, `incremental-implementation`
   - **Depends on:** `C05`
@@ -85,7 +85,7 @@
   - **Verify:** `mise run check && mise run lint && mise run build`
   - **Handoff:** `Gemini` → `C09`
 
-- [ ] **C07: Replace regex TOC parser (`[slug].astro`), pass `publishedTime`, and simplify `journal/index.astro`**
+- [x] **C07: Replace regex TOC parser (`[slug].astro`), pass `publishedTime`, and simplify `journal/index.astro`**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `code-simplification`, `incremental-implementation`, `accessibility-engineering`
   - **Depends on:** `C05`
@@ -96,7 +96,7 @@
   - **Verify:** `mise run check && mise run lint && mise run test && mise run build`
   - **Handoff:** `Gemini` → `C09`
 
-- [ ] **C08: Simplify `rss.xml.ts` & `404.astro`, add `public/robots.txt`, and prune dead CSS/tokens**
+- [x] **C08: Simplify `rss.xml.ts` & `404.astro`, add `public/robots.txt`, and prune dead CSS/tokens**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `code-simplification`, `incremental-implementation`, `frontend-ui-engineering`
   - **Depends on:** `C05`
@@ -111,7 +111,7 @@
 
 ## Phase 3: QA-Grade Unit, Accessibility & E2E Test Suite
 
-- [ ] **C09: Add unit tests for `MandoShowcase`, `PressCopyButton`, and `src/lib/*`**
+- [x] **C09: Add unit tests for `MandoShowcase`, `PressCopyButton`, and `src/lib/*`**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `test-driven-development`, `accessibility-engineering`
   - **Depends on:** `C06`, `C07`, `C08`
@@ -122,7 +122,7 @@
   - **Verify:** `mise run check && mise run lint && mise exec -- pnpm run test:unit`
   - **Handoff:** `Gemini` → `C10`
 
-- [ ] **C10: Add `@axe-core/playwright` WCAG 2.2 AA dark/light audit, QA E2E checks, and update `AGENTS.md`**
+- [x] **C10: Add `@axe-core/playwright` WCAG 2.2 AA dark/light audit, QA E2E checks, and update `AGENTS.md`**
   - **Role / Model:** Implementer (`Gemini`)
   - **Skills:** `test-driven-development`, `accessibility-engineering`, `code-simplification`
   - **Depends on:** `C09`
@@ -137,7 +137,7 @@
 
 ## Phase 4: GLM Security Audit & Final Closure
 
-- [ ] **C11: Full Security Audit (`GLM`)**
+- [x] **C11: Full Security Audit (`GLM`)**
   - **Role / Model:** Security Auditor (`GLM`)
   - **Skills:** `security-and-hardening`
   - **Depends on:** `C10`
@@ -148,7 +148,7 @@
   - **Verify:** `mise run security:audit && mise run security:secrets`
   - **Handoff:** `Gemini` / `hydrogen` → `CP2`
 
-- [ ] **CP2: Final OpenSpec Validation, Five-Axis Review & Closure**
+- [x] **CP2: Final OpenSpec Validation, Five-Axis Review & Closure**
   - **Role / Model:** Orchestrator (`hydrogen` + `Gemini`)
   - **Skills:** `code-review-and-quality`, `git-workflow-and-versioning`
   - **Depends on:** `C11`

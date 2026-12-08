@@ -13,9 +13,9 @@ Last reviewed: 2026-12-08
 
 When documents disagree, the higher entry wins. Report the conflict to the user; never resolve it silently.
 
-1. `openspec/changes/rack-and-host-web-v1/specs/` (and merged `openspec/specs/`) — canonical capability specifications.
-2. `openspec/changes/rack-and-host-web-v1/proposal.md` and `design.md` — scope, architecture, dependency graph, risks, and boundaries.
-3. `openspec/changes/rack-and-host-web-v1/tasks.md` — canonical declarative task checklist, model routing, skills, and verification commands.
+1. `openspec/specs/` (and active change deltas in `openspec/changes/v1-assets-and-code-cleanup/specs/`) — canonical capability specifications.
+2. `openspec/changes/v1-assets-and-code-cleanup/proposal.md` and `design.md` — scope, architecture, dependency graph, risks, and boundaries.
+3. `openspec/changes/v1-assets-and-code-cleanup/tasks.md` — canonical declarative task checklist, model routing, skills, and verification commands.
 4. `design-reference/` — local-only, gitignored, **read-only** visual reference (`project/*.dc.html`, `png/*.png`, `brand-guide/*.png`).
 5. This file (`AGENTS.md`).
 
@@ -40,12 +40,12 @@ Routing rule: **read** design tokens, copy, and visual layouts from `design-refe
 
 ## Multi-Model Execution Topology
 
-Work is strictly partitioned across specialized models and runners. Respect every task's assigned role in `openspec/changes/rack-and-host-web-v1/tasks.md`:
+Work is strictly partitioned across specialized models and runners. Respect every task's assigned role in `openspec/changes/v1-assets-and-code-cleanup/tasks.md`:
 
 - **Orchestrator & Implementer (`Gemini` via Antigravity CLI + `hydrogen` delegations):**
-  - Coordinates phases, validates Context7/official-docs grounding, maintains `openspec/changes/rack-and-host-web-v1/`, implements project configuration and application code (`package.json`, `astro.config.mjs`, `src/`, `public/`, `tests/`) scoped to each task's `allowed_files` (`<= 5` files), verifies checkpoints (`CP1`, `CP2`, `CP3` / `T16`), and approves progression between phases.
+  - Coordinates phases, validates Context7/official-docs grounding, maintains `openspec/changes/v1-assets-and-code-cleanup/` (and canonical `openspec/specs/`), implements project configuration and application code (`package.json`, `astro.config.mjs`, `src/`, `public/`, `tests/`) scoped to each task's `allowed_files` (`<= 5` files), verifies checkpoints (`CP1`, `CP2`), and approves progression between phases.
 - **Security Auditor (`GLM` Coding Lite via subscription API in Oh My Pi):**
-  - Performs security audits (`T15` / `CP3`): dependency vulnerabilities, MDX/HTML XSS vectors, inline `<head>` theme script safety, `rel="noopener noreferrer"` on external links, and secret scanning. Reports findings to the Orchestrator; never makes unapproved architectural edits.
+  - Performs security audits (`C11`): dependency vulnerabilities, MDX/HTML XSS vectors, inline `<head>` theme script safety, `rel="noopener noreferrer"` on external links, and secret scanning. Reports findings to the Orchestrator; never makes unapproved architectural edits.
 
 ## Environment Setup
 
@@ -75,7 +75,7 @@ Run all commands from the repository root through `mise`:
 
 ## Architecture Boundaries
 
-1. **Static output only:** `astro.config.mjs` targets `output: 'static'`, emitting a self-contained static bundle in `dist/` (8 routes + `404.html` + `rss.xml` + `sitemap-index.xml`).
+1. **Static output only:** `astro.config.mjs` targets `output: 'static'`, emitting a self-contained static bundle in `dist/` (8 HTML routes including `404.html`, plus `rss.xml`, `robots.txt`, and `sitemap-index.xml`).
 2. **Minimal React islands:** Zero client-side JavaScript by default. Use `@astrojs/react` islands strictly where rich interactive state is required (e.g., `Rack.tsx`, copy actions, or stateful filters).
 3. **No backend / no container config in repo:** V1 has zero backend APIs, databases, or server-side form handlers. Deployment/hosting configuration is managed manually outside this repository — do **not** add `Dockerfile`, `nginx.conf`, or platform deployment configs unless explicitly requested.
 4. **Typed Content Collections:** `src/content.config.ts` uses Astro's `glob()` loader and `z` from `astro/zod` for `products` and `journal`. `Rack.tsx` and `/products` read from `products`; `/journal`, `/journal/[slug]`, and `/rss.xml` read from `journal`.
@@ -101,24 +101,24 @@ Run all commands from the repository root through `mise`:
 - **Two-step documentation grounding (Context7 + official docs):**
   1. Check the exact installed or latest stable package version (`package.json` or `mise exec -- pnpm view <pkg> version`) before writing code or config.
   2. Query Context7 (`resolve-library-id` + `query-docs` passing the exact `version`) first. If Context7 lags behind the installed/target version or omits a recent API change, **cross-check against the official documentation** (`docs.astro.build`, `vitest.dev`, `mise.jdx.dev`, etc.). Official docs for the installed version always take precedence on any version mismatch — never rely on model memory.
-- Implement exact route paths, copy, color tokens, and Rack unit schemas specified in `openspec/changes/rack-and-host-web-v1/` and `design-reference/`.
+- Implement exact route paths, copy, color tokens, and Rack unit schemas specified in `openspec/specs/`, `openspec/changes/v1-assets-and-code-cleanup/`, and `design-reference/`.
 - No unimplemented stubs (`TODO`, placeholder lorem ipsum), empty catch blocks, or unjustified linter suppressions.
 - Maintain existing comments/docstrings unrelated to your task.
 
 ## Testing Standards
 
-- Unit and component tests with Vitest (`tests/rack.test.tsx`, `tests/content.test.ts`, `tests/rss.test.ts`) plus route, theme persistence, and `390px`/`1440px` viewport smoke checks (`tests/routes.spec.ts`).
-- Verify `products` and `journal` schema validation, all 5 Rack bays (`UNIT-01` Mando + `UNIT-02`..`05` empty), keyboard focus readout updates, and valid `/rss.xml` output.
+- Unit and component tests with Vitest (`tests/rack.test.tsx`, `tests/mando-showcase.test.tsx`, `tests/press-copy.test.tsx`, `tests/content.test.ts`, `tests/lib.test.ts`, `tests/rss.test.ts`) plus full E2E, media integrity, and `@axe-core/playwright` WCAG 2.2 AA dark/light audits (`tests/routes.spec.ts`).
+- Verify `products` and `journal` schema validation, `src/lib/*` date/collection helpers, all 5 Rack bays (`UNIT-01` Mando + `UNIT-02`..`05` empty), keyboard focus readout updates, MandoShowcase/PressCopyButton interactions, HiDPI/1600px screenshots, and valid `/rss.xml`, `/robots.txt`, and `/sitemap-index.xml` output.
 - Never disable, skip, delete, or weaken assertions to force a green test run.
 
 ## Task Workflow & Definition of Done
 
-- Pick work from `openspec/changes/rack-and-host-web-v1/tasks.md` strictly in dependency order and respect the task's assigned role/model (`Orchestrator / Implementer (Gemini)`, `hydrogen`, `GLM`).
-- **Scoped Skills Policy:** Do **not** load the entire Agent Skills catalog at once. Each task in `openspec/changes/rack-and-host-web-v1/tasks.md` declares the exact 1–3 skills (`**Skills:**`) required for that task — load and follow **only** those declared skills (e.g., `frontend-ui-engineering`, `source-driven-development`, `test-driven-development`, `security-and-hardening`, `code-review-and-quality`).
+- Pick work from `openspec/changes/v1-assets-and-code-cleanup/tasks.md` strictly in dependency order and respect the task's assigned role/model (`Orchestrator / Implementer (Gemini)`, `hydrogen`, `GLM`).
+- **Scoped Skills Policy:** Do **not** load the entire Agent Skills catalog at once. Each task in `openspec/changes/v1-assets-and-code-cleanup/tasks.md` declares the exact 1–3 skills (`**Skills:**`) required for that task — load and follow **only** those declared skills (e.g., `frontend-ui-engineering`, `source-driven-development`, `test-driven-development`, `security-and-hardening`, `code-review-and-quality`).
 - Read the task's referenced `openspec/` specs and `design-reference/` files before editing any file.
 - If implementation cannot follow the spec, stop and ask the user / propose an OpenSpec update — never let code silently drift from specs.
 
-**Definition of Done** — a task in `openspec/changes/rack-and-host-web-v1/tasks.md` is checked off only when:
+**Definition of Done** — a task in `openspec/changes/v1-assets-and-code-cleanup/tasks.md` is checked off only when:
 
 1. All task-specific acceptance criteria are satisfied without touching files outside the task scope.
 2. `mise run check`, `mise run lint`, `mise run test`, and `mise run build` (as required by the task) pass after the final edit.
@@ -128,7 +128,7 @@ Run all commands from the repository root through `mise`:
 
 ## Specifications (OpenSpec)
 
-- Specifications live under `openspec/changes/rack-and-host-web-v1/` using the `spec-driven` schema (`proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`).
+- Canonical specifications live under `openspec/specs/` and active change deltas live under `openspec/changes/v1-assets-and-code-cleanup/` using the `spec-driven` schema (`proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`).
 - All change specs must use OpenSpec delta headers (`## ADDED Requirements`, `## MODIFIED Requirements`, etc.) with `#### Scenario:` Given/When/Then blocks and pass `mise exec -- openspec validate --all --strict --no-interactive`.
 
 ## Tooling & Untrusted Content
@@ -171,6 +171,6 @@ Update `AGENTS.md` in the same change that alters commands, toolchain, workflow,
 ## References
 
 - [OpenSpec config](openspec/config.yaml)
-- [V1 Proposal](openspec/changes/rack-and-host-web-v1/proposal.md), [Technical Design](openspec/changes/rack-and-host-web-v1/design.md), and [Task Checklist](openspec/changes/rack-and-host-web-v1/tasks.md)
-- [Capability Specs](openspec/changes/rack-and-host-web-v1/specs/)
+- [Canonical Capability Specs](openspec/specs/)
+- [Active Change Proposal](openspec/changes/v1-assets-and-code-cleanup/proposal.md), [Technical Design](openspec/changes/v1-assets-and-code-cleanup/design.md), and [Task Checklist](openspec/changes/v1-assets-and-code-cleanup/tasks.md)
 - [Toolchain Config](mise.toml) and [License](LICENSE)

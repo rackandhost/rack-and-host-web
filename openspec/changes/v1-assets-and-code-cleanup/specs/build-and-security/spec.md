@@ -10,7 +10,7 @@ Full-resolution UI screenshots and HiDPI raster logos/thumbnails SHALL preserve 
 
 #### Scenario: Rendering full-size product screenshots
 - **WHEN** `mise run build` emits Home (`/`), Products (`/products`), and the Journal article (`/journal/mando-v3-0-0`)
-- **THEN** full-size `1600×1000` Mando screenshots are served from untouched Vite-hashed `ImageMetadata.src` assets without a second lossy JPEG-to-WebP re-encoding pass, and primary LCP hero images include `loading="eager"` and `fetchpriority="high"`
+- **THEN** Mando screenshots are built from `3200×2000` PNG masters into responsive `1x` (`1600×1000`) and `2x` (`3200×2000`) high-quality WebP (`quality >= 95`, `smartSubsample: true`) with `srcset`, and primary LCP hero images include `loading="eager"` and `fetchpriority="high"`
 
 #### Scenario: Rendering proportional HiDPI logos and product thumbnails
 - **WHEN** `mise run build` emits raster logos (`mando-logo.png`, `882×898`), `/products` gallery thumbnails, and `/press` previews
