@@ -25,3 +25,7 @@ All dependencies SHALL be audited and all agent work SHALL obey zero destructive
 #### Scenario: Dependency audit and secret scan gate
 - **WHEN** `mise run security:audit` and `gitleaks` run after lockfile changes
 - **THEN** zero high/critical vulnerabilities exist and `gitleaks` reports zero leaked secrets
+
+#### Scenario: Mandatory pre-commit and pre-push secret scan
+- **WHEN** preparing any `git commit` or `git push`
+- **THEN** `mise run security:secrets` (`gitleaks git`, `gitleaks protect --staged`, and `gitleaks detect --no-git`) MUST execute and report zero leaked secrets before committing or pushing

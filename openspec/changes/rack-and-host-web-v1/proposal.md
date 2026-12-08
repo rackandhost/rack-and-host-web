@@ -32,6 +32,7 @@ The website introduces Rack & Host as an independent software studio building th
   - Follow the 2-step documentation rule: verify package versions (`pnpm view` / `package.json`), query Context7 with that version, and cross-check official docs (`docs.astro.build`, `vitest.dev`, `mise.jdx.dev`) when needed.
   - Respect the multi-model role split: Orchestrator & Implementer (`Gemini` + `hydrogen`), Security Auditor (`GLM`).
   - Run `check`, `lint`, `test`, `build`, and `security:audit` before checkpoints.
+  - Run `mise run security:secrets` (`gitleaks`) and verify zero leaks before every `git commit` and `git push`.
 - **Ask first**:
   - Adding runtime/production npm dependencies not listed in `design.md`.
   - Merging `develop` into `main` or pushing tags/releases.

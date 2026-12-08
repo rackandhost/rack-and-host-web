@@ -124,7 +124,7 @@ Run all commands from the repository root through `mise`:
 2. `mise run check`, `mise run lint`, `mise run test`, and `mise run build` (as required by the task) pass after the final edit.
 3. `mise exec -- openspec validate --all --strict --no-interactive` passes if any spec was modified.
 4. No destructive commands were executed and no `.zip` / `design-reference/` files were altered.
-5. `gitleaks detect --redact --no-banner` and `mise run security:audit` pass at security gates.
+5. `mise run security:secrets` (`gitleaks`) MUST pass cleanly with zero leaks before **every** `git commit` and `git push`, and `mise run security:audit` passes at security gates.
 
 ## Specifications (OpenSpec)
 
@@ -140,7 +140,8 @@ Run all commands from the repository root through `mise`:
 ## Commits and Branches
 
 - Active branch: `develop` (never commit or push directly to `main`).
-- Use Conventional Commits in English, imperative mood, referencing the task ID when applicable (e.g., `feat(rack): implement interactive unit readout (T07)`).
+- **MANDATORY pre-commit & pre-push gate:** Always run `mise run security:secrets` (`gitleaks`) and confirm zero leaks before **every** `git commit` and `git push`. Never commit or push if `gitleaks` reports any finding.
+- Use Conventional Commits in English, imperative mood, without internal task IDs or meta-process notes (e.g., `feat(rack): implement interactive unit readout`).
 - Never add AI agents or tools as commit co-authors (`Co-authored-by:`).
 - **Always ask the user before any `git commit`, `git merge`, `git push`, or PR.**
 
@@ -149,6 +150,7 @@ Run all commands from the repository root through `mise`:
 - **Always**
   - Consult Context7 before writing framework/library code or config.
   - Execute project tools strictly via `mise run` / `mise exec --`.
+  - Run `mise run security:secrets` (`gitleaks`) and verify zero leaks before every `git commit` and `git push`.
   - Keep changes strictly within the active task's `allowed_files` and scope.
   - Ask the user whenever requirements, design ambiguities, or architectural choices arise.
 - **Ask first**

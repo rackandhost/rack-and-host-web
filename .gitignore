@@ -1,10 +1,47 @@
+# Local design references (read-only, never commit)
 *.zip
 design-reference/
+
+# Dependencies & build output
 node_modules/
 dist/
 .astro/
+
+# Caches
+*.tsbuildinfo
+.eslintcache
+
+# Testing & E2E (Vitest / Playwright)
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local toolchain overrides (mise)
+mise.local.toml
+.mise.local.toml
+mise.*.local.toml
+
+# Local AI assistant files
+AGENTS.local.md
+CLAUDE.local.md
+.claude/settings.local.json
+.aider*
+
+# Environment & local secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Editors, OS & logs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
 *.log

@@ -22,6 +22,7 @@ context: |
     - ALWAYS verify installed/latest package version (`pnpm view`) and query Context7 with version; cross-check with official docs (`docs.astro.build`, `vitest.dev`, `mise.jdx.dev`) if Context7 lags behind.
     - ALWAYS load ONLY the 1–3 skills declared per task in `openspec/changes/rack-and-host-web-v1/tasks.md`.
     - ALWAYS run tools via `mise exec -- ...` or `mise run ...` (node 24, pnpm 10, openspec, gitleaks); NEVER install global dependencies.
+    - ALWAYS run `mise run security:secrets` (gitleaks) and verify zero leaks before any `git commit` or `git push`.
     - NEVER execute destructive commands (rm, rm -rf, git reset --hard, git clean, etc.).
     - Work exclusively on `develop` (or feature branches off `develop`); never commit directly to `main`.
 

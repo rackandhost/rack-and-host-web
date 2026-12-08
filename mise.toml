@@ -49,5 +49,9 @@ description = "Run pnpm dependency vulnerability audit"
 run = "pnpm audit --audit-level=moderate"
 
 [tasks."security:secrets"]
-description = "Scan repository for leaked secrets with gitleaks"
-run = "gitleaks detect --source . --no-git --redact --no-banner"
+description = "Scan git history, staged changes, and working tree for secrets with gitleaks"
+run = """
+gitleaks git --redact --no-banner .
+gitleaks protect --staged --redact --no-banner .
+gitleaks detect --source . --no-git --redact --no-banner
+"""
