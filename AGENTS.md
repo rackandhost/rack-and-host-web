@@ -2,7 +2,7 @@
 
 Rack & Host (`rack-and-host-web`) is the open-source studio website for **Rack & Host** (GPL-3.0), built as a static-first **Astro** site with selective **React islands**, typed **Content Collections** (`products`, `journal` in Markdown/MDX), and RSS/Sitemap feeds. This file is the single source of agent instructions for the entire repository across both Antigravity CLI and Oh My Pi sessions. Always start agent sessions from the repository root.
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-08 (after archiving `v1-assets-and-code-cleanup`)
 
 ## Language
 
@@ -13,11 +13,13 @@ Last reviewed: 2026-12-08
 
 When documents disagree, the higher entry wins. Report the conflict to the user; never resolve it silently.
 
-1. `openspec/specs/` (and active change deltas in `openspec/changes/v1-assets-and-code-cleanup/specs/`) — canonical capability specifications.
-2. `openspec/changes/v1-assets-and-code-cleanup/proposal.md` and `design.md` — scope, architecture, dependency graph, risks, and boundaries.
-3. `openspec/changes/v1-assets-and-code-cleanup/tasks.md` — canonical declarative task checklist, model routing, skills, and verification commands.
+1. `openspec/specs/` (plus delta specs in the active change `openspec/changes/<change-id>/specs/`, when one exists) — canonical capability specifications.
+2. `openspec/changes/<change-id>/proposal.md` and `design.md` of the active change — scope, architecture, dependency graph, risks, and boundaries.
+3. `openspec/changes/<change-id>/tasks.md` of the active change — canonical declarative task checklist, model routing, skills, and verification commands.
 4. `design-reference/` — local-only, gitignored, **read-only** visual reference (`project/*.dc.html`, `png/*.png`, `brand-guide/*.png`).
 5. This file (`AGENTS.md`).
+
+Completed changes are archived under `openspec/changes/archive/` as read-only history; they never override `openspec/specs/`. When no change is active (`mise run spec:list` reports none), `openspec/specs/` is the only spec source and new work starts with a new OpenSpec change.
 
 ## Repository Structure
 
@@ -40,12 +42,12 @@ Routing rule: **read** design tokens, copy, and visual layouts from `design-refe
 
 ## Multi-Model Execution Topology
 
-Work is strictly partitioned across specialized models and runners. Respect every task's assigned role in `openspec/changes/v1-assets-and-code-cleanup/tasks.md`:
+Work is strictly partitioned across specialized models and runners. Respect every task's assigned role in the active change's `tasks.md`:
 
 - **Orchestrator & Implementer (`Gemini` via Antigravity CLI + `hydrogen` delegations):**
-  - Coordinates phases, validates Context7/official-docs grounding, maintains `openspec/changes/v1-assets-and-code-cleanup/` (and canonical `openspec/specs/`), implements project configuration and application code (`package.json`, `astro.config.mjs`, `src/`, `public/`, `tests/`) scoped to each task's `allowed_files` (`<= 5` files), verifies checkpoints (`CP1`, `CP2`), and approves progression between phases.
+  - Coordinates phases, validates Context7/official-docs grounding, maintains the active OpenSpec change (and canonical `openspec/specs/`), implements project configuration and application code (`package.json`, `astro.config.mjs`, `src/`, `public/`, `tests/`) scoped to each task's `allowed_files` (`<= 5` files), verifies checkpoints, and approves progression between phases.
 - **Security Auditor (`GLM` Coding Lite via subscription API in Oh My Pi):**
-  - Performs security audits (`C11`): dependency vulnerabilities, MDX/HTML XSS vectors, inline `<head>` theme script safety, `rel="noopener noreferrer"` on external links, and secret scanning. Reports findings to the Orchestrator; never makes unapproved architectural edits.
+  - Performs the security audit gates declared in each change's `tasks.md`: dependency vulnerabilities, MDX/HTML XSS vectors, inline `<head>` theme script safety, `rel="noopener noreferrer"` on external links, and secret scanning. Reports findings to the Orchestrator; never makes unapproved architectural edits.
 
 ## Environment Setup
 
@@ -101,7 +103,7 @@ Run all commands from the repository root through `mise`:
 - **Two-step documentation grounding (Context7 + official docs):**
   1. Check the exact installed or latest stable package version (`package.json` or `mise exec -- pnpm view <pkg> version`) before writing code or config.
   2. Query Context7 (`resolve-library-id` + `query-docs` passing the exact `version`) first. If Context7 lags behind the installed/target version or omits a recent API change, **cross-check against the official documentation** (`docs.astro.build`, `vitest.dev`, `mise.jdx.dev`, etc.). Official docs for the installed version always take precedence on any version mismatch — never rely on model memory.
-- Implement exact route paths, copy, color tokens, and Rack unit schemas specified in `openspec/specs/`, `openspec/changes/v1-assets-and-code-cleanup/`, and `design-reference/`.
+- Implement exact route paths, copy, color tokens, and Rack unit schemas specified in `openspec/specs/`, the active OpenSpec change, and `design-reference/`.
 - No unimplemented stubs (`TODO`, placeholder lorem ipsum), empty catch blocks, or unjustified linter suppressions.
 - Maintain existing comments/docstrings unrelated to your task.
 
@@ -113,12 +115,12 @@ Run all commands from the repository root through `mise`:
 
 ## Task Workflow & Definition of Done
 
-- Pick work from `openspec/changes/v1-assets-and-code-cleanup/tasks.md` strictly in dependency order and respect the task's assigned role/model (`Orchestrator / Implementer (Gemini)`, `hydrogen`, `GLM`).
-- **Scoped Skills Policy:** Do **not** load the entire Agent Skills catalog at once. Each task in `openspec/changes/v1-assets-and-code-cleanup/tasks.md` declares the exact 1–3 skills (`**Skills:**`) required for that task — load and follow **only** those declared skills (e.g., `frontend-ui-engineering`, `source-driven-development`, `test-driven-development`, `security-and-hardening`, `code-review-and-quality`).
+- Pick work from the active change's `openspec/changes/<change-id>/tasks.md` strictly in dependency order and respect the task's assigned role/model (`Orchestrator / Implementer (Gemini)`, `hydrogen`, `GLM`).
+- **Scoped Skills Policy:** Do **not** load the entire Agent Skills catalog at once. Each task in the active change's `tasks.md` declares the exact 1–3 skills (`**Skills:**`) required for that task — load and follow **only** those declared skills (e.g., `frontend-ui-engineering`, `source-driven-development`, `test-driven-development`, `security-and-hardening`, `code-review-and-quality`).
 - Read the task's referenced `openspec/` specs and `design-reference/` files before editing any file.
 - If implementation cannot follow the spec, stop and ask the user / propose an OpenSpec update — never let code silently drift from specs.
 
-**Definition of Done** — a task in `openspec/changes/v1-assets-and-code-cleanup/tasks.md` is checked off only when:
+**Definition of Done** — a task in the active change's `tasks.md` is checked off only when:
 
 1. All task-specific acceptance criteria are satisfied without touching files outside the task scope.
 2. `mise run check`, `mise run lint`, `mise run test`, and `mise run build` (as required by the task) pass after the final edit.
@@ -128,7 +130,8 @@ Run all commands from the repository root through `mise`:
 
 ## Specifications (OpenSpec)
 
-- Canonical specifications live under `openspec/specs/` and active change deltas live under `openspec/changes/v1-assets-and-code-cleanup/` using the `spec-driven` schema (`proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`).
+- Canonical specifications live under `openspec/specs/` and active change deltas live under `openspec/changes/<change-id>/` using the `spec-driven` schema (`proposal.md`, `design.md`, `specs/*/spec.md`, `tasks.md`).
+- When every task is checked off, archive the change with `mise exec -- openspec archive <change-id> --yes`, which merges its deltas into `openspec/specs/` and moves it to `openspec/changes/archive/YYYY-MM-DD-<change-id>/`.
 - All change specs must use OpenSpec delta headers (`## ADDED Requirements`, `## MODIFIED Requirements`, etc.) with `#### Scenario:` Given/When/Then blocks and pass `mise exec -- openspec validate --all --strict --no-interactive`.
 
 ## Tooling & Untrusted Content
@@ -172,5 +175,5 @@ Update `AGENTS.md` in the same change that alters commands, toolchain, workflow,
 
 - [OpenSpec config](openspec/config.yaml)
 - [Canonical Capability Specs](openspec/specs/)
-- [Active Change Proposal](openspec/changes/v1-assets-and-code-cleanup/proposal.md), [Technical Design](openspec/changes/v1-assets-and-code-cleanup/design.md), and [Task Checklist](openspec/changes/v1-assets-and-code-cleanup/tasks.md)
+- [Active and Archived Changes](openspec/changes/) (archived history under `openspec/changes/archive/`)
 - [Toolchain Config](mise.toml) and [License](LICENSE)
