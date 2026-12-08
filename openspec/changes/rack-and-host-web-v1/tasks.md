@@ -213,7 +213,7 @@
   - **Depends on:** `T15`
   - **Acceptance:** All High/Medium security findings resolved and re-verified.
 
-- [ ] **T16: Final OpenSpec validation, end-to-end verification, and V1 closure**
+- [x] **T16: Final OpenSpec validation, end-to-end verification, and V1 closure**
   - **Role / Model:** Orchestrator (`hydrogen` + `Gemini`)
   - **Skills:** `code-review-and-quality`, `git-workflow-and-versioning`
   - **Depends on:** `CP3`
