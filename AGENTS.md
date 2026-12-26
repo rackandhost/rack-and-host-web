@@ -2,7 +2,7 @@
 
 Rack & Host (`rack-and-host-web`) is the open-source studio website for **Rack & Host** (GPL-3.0), built as a static-first **Astro** site with selective **React islands**, typed **Content Collections** (`products`, `journal` in Markdown/MDX), and RSS/Sitemap feeds. This file is the single source of agent instructions for the entire repository across both Antigravity CLI and Oh My Pi sessions. Always start agent sessions from the repository root.
 
-Last reviewed: 2026-12-26 (Mando v3.0.1 release content)
+Last reviewed: 2026-12-26 (after archiving `add-mando-v3-0-1-release` and `fix-svgo-selector-vulnerabilities`)
 
 ## Language
 
@@ -28,6 +28,7 @@ rack-and-host-web/
 ├── AGENTS.md                  # Global agent instructions (this file)
 ├── LICENSE                    # GNU GPL-3.0
 ├── mise.toml                  # Project-scoped toolchain & task runner
+├── pnpm-workspace.yaml        # pnpm settings (scoped dependency overrides)
 ├── openspec/                  # OpenSpec config, canonical specs, design, and task checklist
 ├── src/                       # Astro pages, layouts, components, styles, content, assets
 ├── public/                    # Static assets (favicon, OG image, press kit downloads)

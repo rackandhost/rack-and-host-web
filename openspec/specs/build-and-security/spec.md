@@ -48,3 +48,10 @@ The static bundle SHALL provide accurate crawler directives and complete head so
 #### Scenario: Providing robots.txt and social/theme metadata
 - **WHEN** `mise run build` emits the site
 - **THEN** `/robots.txt` returns `HTTP 200` referencing `Sitemap: https://rackandhost.com/sitemap-index.xml`, pages include `<meta name="theme-color">`, `og:image:width`, `og:image:height`, `og:image:alt`, and `twitter:image:alt`, articles include `article:published_time`, and `noindex` pages (`404`) omit `<link rel="canonical">`
+
+### Requirement: Scoped Transitive Dependency Overrides
+When an upstream package declares a range that excludes the patched release of a vulnerable dependency, the project SHALL pin the patched release with a `pnpm` override scoped to that parent package and version.
+
+#### Scenario: Patching the selector libraries used by svgo
+- **WHEN** `mise run security:audit` runs with the lockfile resolved through `pnpm-workspace.yaml`
+- **THEN** `svgo` resolves `css-select` 7 or later, `css-what` 8.1 or later and `domutils` 4.1 or later, the audit reports zero vulnerabilities at `moderate` level or above, and `mise run build` succeeds
