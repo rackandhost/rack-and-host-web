@@ -5,8 +5,8 @@ name: 'Mando'
 domain: 'getmando.rackandhost.com'
 headline: 'A calmer home for your self-hosted apps.'
 summary: 'An open-source, design-focused dashboard for homelabs. Search, group and reach your services from one lightweight page, configured in a YAML file you own.'
-version: 'v3.0.0'
-releaseDate: 2026-12-06
+version: 'v3.0.1'
+releaseDate: 2026-12-22
 status: 'Stable'
 license: 'GPL-3.0'
 runsOn: 'Docker · Kubernetes'

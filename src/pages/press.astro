@@ -13,14 +13,14 @@ const products = await getOrderedProducts();
 const primaryProduct = products[0];
 
 const mandoName = primaryProduct?.data.name ?? 'Mando';
-const mandoVersion = primaryProduct?.data.version ?? 'v3.0.0';
+const mandoVersion = primaryProduct?.data.version ?? 'v3.0.1';
 const mandoVersionNumber = mandoVersion.replace(/^v/, '');
 const mandoLicense = primaryProduct?.data.license ?? 'GPL-3.0';
 const mandoContainerImage = primaryProduct?.data.containerImage ?? 'ghcr.io/rackandhost/getmando';
 const mandoAccent = primaryProduct?.data.accent ?? '#CBA6F7';
 const mandoReleaseDate = primaryProduct
   ? formatLongDate(primaryProduct.data.releaseDate)
-  : 'December 6, 2026';
+  : 'December 22, 2026';
 const shotDims = primaryProduct
   ? `${primaryProduct.data.heroScreenshot.width}×${primaryProduct.data.heroScreenshot.height}`
   : '3200×2000';
@@ -45,7 +45,7 @@ const bios = [
   {
     label: `${mandoName} · long`,
     accent: mandoAccent,
-    text: `Mando is an open-source dashboard for self-hosted applications and homelabs. It groups apps and bookmarks by category, offers spotlight search, top bar or sidebar layouts and Dark, Light and Catppuccin Mocha themes, and can show live app status. Configuration lives in a simple YAML file, edited by hand or through a visual configurator. Mando runs on Docker or Kubernetes and is licensed under ${mandoLicense}. Version ${mandoVersionNumber}, released ${mandoReleaseDate}, brought a complete redesign.`,
+    text: `Mando is an open-source dashboard for self-hosted applications and homelabs. It groups apps and bookmarks by category, offers spotlight search, top bar or sidebar layouts and Dark, Light and Catppuccin Mocha themes, and can show live app status. Configuration lives in a simple YAML file, edited by hand or through a visual configurator. Mando runs on Docker or Kubernetes and is licensed under ${mandoLicense}. Version 3 brought a complete redesign. The latest release, ${mandoVersionNumber}, was published on ${mandoReleaseDate}.`,
   },
 ].map((bio) => ({ ...bio, words: bio.text.trim().split(/\s+/).length }));
 

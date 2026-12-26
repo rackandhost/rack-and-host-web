@@ -89,7 +89,7 @@ describe('products collection', () => {
     expect(mandoEntry?.data).toMatchObject({
       slot: 1,
       name: 'Mando',
-      version: 'v3.0.0',
+      version: 'v3.0.1',
       status: 'Stable',
       license: 'GPL-3.0',
       accent: '#CBA6F7',

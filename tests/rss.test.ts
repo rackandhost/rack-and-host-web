@@ -89,9 +89,10 @@ describe('/rss.xml', () => {
     const items = splitItems(xml);
     const [item = ''] = items;
 
-    expect(items).toHaveLength(1);
-    expect(extractText(item, 'title')).toBe('Mando v3.0.0: a new look');
-    expect(extractText(item, 'link')).toBe('https://example.com/journal/mando-v3-0-0/');
+    expect(items).toHaveLength(2);
+    expect(extractText(item, 'title')).toBe('Mando v3.0.1: Node 24 and dependency updates');
+    expect(extractText(item, 'link')).toBe('https://example.com/journal/mando-v3-0-1/');
+    expect(extractText(items[1] ?? '', 'title')).toBe('Mando v3.0.0: a new look');
     expect(extractText(item, 'category')).toBe('Product update');
     expect(extractText(item, 'pubDate')).toBeTruthy();
   });

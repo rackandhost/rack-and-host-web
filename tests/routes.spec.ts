@@ -38,6 +38,7 @@ const HTML_ROUTES = [
   '/products',
   '/journal',
   '/journal/mando-v3-0-0',
+  '/journal/mando-v3-0-1',
   '/studio',
   '/community',
   '/press',
@@ -249,7 +250,7 @@ test('has no broken internal links', async ({ page, request }) => {
   }
 });
 
-test('passes automated WCAG 2.2 AA audit across all 8 HTML routes in dark and light themes', async ({
+test('passes automated WCAG 2.2 AA audit across all HTML pages in dark and light themes', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -283,7 +284,7 @@ test('passes automated WCAG 2.2 AA audit across all 8 HTML routes in dark and li
   }
 });
 
-test('has zero duplicate DOM IDs and zero skipped heading levels across all 8 HTML routes', async ({
+test('has zero duplicate DOM IDs and zero skipped heading levels across all HTML pages', async ({
   page,
 }) => {
   for (const route of ALL_HTML_PAGES) {
@@ -396,7 +397,7 @@ test('filters journal categories with empty state and renders article TOC anchor
   const list = page.locator('.journal-list');
   const status = page.locator('[data-filter-status]');
 
-  await expect(unitMeta).toHaveText('1 entry');
+  await expect(unitMeta).toHaveText('2 entries');
   await expect(emptyState).toBeHidden();
   await expect(list).toBeVisible();
 
@@ -411,7 +412,7 @@ test('filters journal categories with empty state and renders article TOC anchor
   const allBtn = page.locator('button[data-filter="all"]');
   await allBtn.click();
   await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(unitMeta).toHaveText('1 entry');
+  await expect(unitMeta).toHaveText('2 entries');
   await expect(emptyState).toBeHidden();
   await expect(list).toBeVisible();
 
@@ -422,6 +423,12 @@ test('filters journal categories with empty state and renders article TOC anchor
   );
 
   for (const id of ['new', 'upgrade', 'links']) {
+    await expect(page.locator(`.article-toc a[href="#${id}"]`)).toHaveCount(1);
+    await expect(page.locator(`h2#${id}`)).toHaveCount(1);
+  }
+
+  await page.goto(`${baseURL}/journal/mando-v3-0-1`, { waitUntil: 'load' });
+  for (const id of ['changes', 'quality', 'upgrade', 'links']) {
     await expect(page.locator(`.article-toc a[href="#${id}"]`)).toHaveCount(1);
     await expect(page.locator(`h2#${id}`)).toHaveCount(1);
   }
@@ -580,7 +587,7 @@ test('disables CSS animations and transitions when prefers-reduced-motion is red
   expect(motion.btnTransition).toBe('0s');
 });
 
-test('has zero horizontal overflow at 390px and 1440px across all 8 HTML routes', async ({
+test('has zero horizontal overflow at 390px and 1440px across all HTML pages', async ({
   page,
 }) => {
   test.setTimeout(120_000);

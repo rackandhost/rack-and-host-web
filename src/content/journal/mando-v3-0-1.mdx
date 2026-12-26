@@ -1,0 +1,65 @@
+---
+title: 'Mando v3.0.1: Node 24 and dependency updates'
+description: 'A patch release that moves the build to Node 24, updates dependencies and verifies the running app on every pull request. No change to the dashboard or your configuration.'
+pubDate: 2026-12-22
+category: 'updates'
+categoryLabel: 'Product update'
+tag: 'Mando · Release'
+product: 'Mando · UNIT-01'
+productAccent: '#CBA6F7'
+version: 'v3.0.1 · latest'
+heroImage: '../../assets/mando-v3-dashboard-mocha.png'
+heroImageAlt: 'The Mando v3 dashboard with the sidebar layout in the Catppuccin Mocha theme'
+heroImageCaption: 'Mando v3 · sidebar layout · Catppuccin Mocha'
+toc:
+  - id: 'changes'
+    label: 'Fixes and improvements'
+  - id: 'quality'
+    label: 'Quality and tooling'
+  - id: 'upgrade'
+    label: 'Upgrading'
+  - id: 'links'
+    label: 'Links'
+draft: false
+---
+
+This patch release keeps Mando’s foundations current. The dashboard, the configurator and your `dashboard.yaml` behave as in v3.0.0.
+
+<h2 id="changes">Fixes and improvements</h2>
+
+<ol class="article-steps">
+  <li>
+    <span class="step-num">01</span>
+    <div>
+      <strong>Node 24</strong>
+      <span>The image is now built with Node 24, replacing Node 20, which is out of support.</span>
+    </div>
+  </li>
+  <li>
+    <span class="step-num">02</span>
+    <div>
+      <strong>Updated dependencies</strong>
+      <span>Angular 21.2.28 and Fastify 5.12.10, along with other minor and patch releases of the app and the write sidecar.</span>
+    </div>
+  </li>
+</ol>
+
+<h2 id="quality">Quality and tooling</h2>
+
+Every pull request now drives the production build against the real write sidecar: first run, search, themes, saving from the configurator, the read-only deployment and the status badges. A failing scenario blocks the merge, and the pull request report shows each scenario with a screenshot.
+
+<h2 id="upgrade">Upgrading</h2>
+
+No configuration changes are needed. Pull the latest image and restart.
+
+```sh
+docker pull ghcr.io/rackandhost/getmando:latest
+```
+
+<h2 id="links">Links</h2>
+
+<ul class="article-links">
+  <li><a href="https://getmando.rackandhost.com/releases/v3.0.1/" target="_blank" rel="noopener noreferrer">Full release notes</a></li>
+  <li><a href="https://github.com/rackandhost/getmando" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li>
+  <li><a href="https://getmando.rackandhost.com" target="_blank" rel="noopener noreferrer">Mando website</a></li>
+</ul>

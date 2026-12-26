@@ -112,6 +112,6 @@ describe('content helpers', () => {
     const posts = await getPublishedJournalPosts();
     expect(posts.length).toBeGreaterThanOrEqual(1);
     expect(posts.every((post) => !post.data.draft)).toBe(true);
-    expect(posts[0].id).toBe('mando-v3-0-0');
+    expect(posts[0].id).toBe('mando-v3-0-1');
   });
 });

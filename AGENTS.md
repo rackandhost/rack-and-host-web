@@ -2,7 +2,7 @@
 
 Rack & Host (`rack-and-host-web`) is the open-source studio website for **Rack & Host** (GPL-3.0), built as a static-first **Astro** site with selective **React islands**, typed **Content Collections** (`products`, `journal` in Markdown/MDX), and RSS/Sitemap feeds. This file is the single source of agent instructions for the entire repository across both Antigravity CLI and Oh My Pi sessions. Always start agent sessions from the repository root.
 
-Last reviewed: 2026-12-08 (after archiving `v1-assets-and-code-cleanup`)
+Last reviewed: 2026-12-26 (Mando v3.0.1 release content)
 
 ## Language
 
@@ -77,7 +77,7 @@ Run all commands from the repository root through `mise`:
 
 ## Architecture Boundaries
 
-1. **Static output only:** `astro.config.mjs` targets `output: 'static'`, emitting a self-contained static bundle in `dist/` (8 HTML routes including `404.html`, plus `rss.xml`, `robots.txt`, and `sitemap-index.xml`).
+1. **Static output only:** `astro.config.mjs` targets `output: 'static'`, emitting a self-contained static bundle in `dist/` (8 HTML routes including `404.html`, with `/journal/[slug]` emitting one page per article, plus `rss.xml`, `robots.txt`, and `sitemap-index.xml`).
 2. **Minimal React islands:** Zero client-side JavaScript by default. Use `@astrojs/react` islands strictly where rich interactive state is required (e.g., `Rack.tsx`, copy actions, or stateful filters).
 3. **No backend / no container config in repo:** V1 has zero backend APIs, databases, or server-side form handlers. Deployment/hosting configuration is managed manually outside this repository — do **not** add `Dockerfile`, `nginx.conf`, or platform deployment configs unless explicitly requested.
 4. **Typed Content Collections:** `src/content.config.ts` uses Astro's `glob()` loader and `z` from `astro/zod` for `products` and `journal`. `Rack.tsx` and `/products` read from `products`; `/journal`, `/journal/[slug]`, and `/rss.xml` read from `journal`.
