@@ -27,4 +27,4 @@ Screenshot recapture, deriving test fixtures from the collection, i18n.
 - **Never:** destructive commands; edits to `design-reference/` or the `.zip` archives.
 
 ## Milestones
-Content and tests: Orchestrator / Implementer. Security gate: GLM.
+Content and tests: Orchestrator / Implementer. Security gate: `claude-sonnet-5-6` subagent, at user request instead of GLM.

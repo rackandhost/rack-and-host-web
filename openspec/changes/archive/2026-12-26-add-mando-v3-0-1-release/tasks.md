@@ -18,11 +18,14 @@
   - **Acceptance:** Tests cover the new version, feed order, article anchors and accessibility of the new page.
   - **Verify:** `mise run test`
 
-- [ ] **R03: Security audit gate**
-  - **Role / Model:** Security Auditor (`GLM`)
+- [x] **R03: Security audit gate**
+  - **Role / Model:** Security Auditor (`claude-sonnet-5-6` subagent, at user request instead of `GLM`)
   - **Skills:** `security-and-hardening`
   - **Depends on:** `R02`
   - **Docs:** `AGENTS.md` Security Model.
   - **Files (0):** read-only
   - **Acceptance:** No High/Critical findings; external links use `rel="noopener noreferrer"`; zero secrets.
   - **Verify:** `mise run security:audit && mise run security:secrets`
+
+## Security audit result (2026-12-26)
+PASS: no findings; `security:audit` clean; `gitleaks` reports no leaks.
