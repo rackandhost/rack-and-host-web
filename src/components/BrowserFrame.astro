@@ -1,0 +1,56 @@
+---
+interface Props {
+  url: string;
+  class?: string;
+}
+
+const { url, class: className } = Astro.props;
+---
+
+<div class:list={['browser-frame', className]}>
+  <div class="browser-chrome" aria-hidden="true">
+    <span class="browser-chrome-dot"></span>
+    <span class="browser-chrome-dot"></span>
+    <span class="browser-chrome-url">{url}</span>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .browser-frame {
+    overflow: hidden;
+    border: 1px solid rgba(205, 214, 244, 0.16);
+    border-radius: var(--r-lg);
+    background: var(--product-mando-ground);
+    box-shadow: var(--shadow);
+  }
+
+  .browser-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(205, 214, 244, 0.1);
+  }
+
+  .browser-chrome-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #45475a;
+  }
+
+  .browser-chrome-url {
+    margin-left: 8px;
+    color: #a6adc8;
+    font: 400 12px / 1 var(--font-mono);
+  }
+
+  .browser-frame :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+</style>

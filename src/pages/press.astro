@@ -1,0 +1,607 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import PageHero from '../components/PageHero.astro';
+import UnitHeader from '../components/UnitHeader.astro';
+import PressCopyButton from '../components/PressCopyButton.tsx';
+import { SITE } from '../data/site';
+import { getOrderedProducts } from '../lib/content';
+import { formatLongDate } from '../lib/format';
+
+const products = await getOrderedProducts();
+const primaryProduct = products[0];
+
+const mandoName = primaryProduct?.data.name ?? 'Mando';
+const mandoVersion = primaryProduct?.data.version ?? 'v3.0.1';
+const mandoVersionNumber = mandoVersion.replace(/^v/, '');
+const mandoLicense = primaryProduct?.data.license ?? 'GPL-3.0';
+const mandoContainerImage = primaryProduct?.data.containerImage ?? 'ghcr.io/rackandhost/getmando';
+const mandoAccent = primaryProduct?.data.accent ?? '#CBA6F7';
+const mandoReleaseDate = primaryProduct
+  ? formatLongDate(primaryProduct.data.releaseDate)
+  : 'December 22, 2026';
+const shotDims = primaryProduct
+  ? `${primaryProduct.data.heroScreenshot.width}×${primaryProduct.data.heroScreenshot.height}`
+  : '3200×2000';
+const screenshotCount = primaryProduct ? primaryProduct.data.screenshots.length + 1 : 4;
+
+const bios = [
+  {
+    label: `${SITE.name} · short`,
+    accent: '#18FDC4',
+    text: SITE.defaultDescription,
+  },
+  {
+    label: `${mandoName} · short`,
+    accent: mandoAccent,
+    text: 'Mando is an open-source, design-focused dashboard that gives self-hosted apps and homelabs a calmer home.',
+  },
+  {
+    label: `${SITE.name} · long`,
+    accent: '#18FDC4',
+    text: 'Rack&Host is an independent software studio. Its developers build products, developer tools and software for the self-hosting ecosystem, guided by a few convictions: simplicity over unnecessary complexity, thoughtful design, open source, and privacy and ownership for the people who use their software. Its first product is Mando.',
+  },
+  {
+    label: `${mandoName} · long`,
+    accent: mandoAccent,
+    text: `Mando is an open-source dashboard for self-hosted applications and homelabs. It groups apps and bookmarks by category, offers spotlight search, top bar or sidebar layouts and Dark, Light and Catppuccin Mocha themes, and can show live app status. Configuration lives in a simple YAML file, edited by hand or through a visual configurator. Mando runs on Docker or Kubernetes and is licensed under ${mandoLicense}. Version 3 brought a complete redesign. The latest release, ${mandoVersionNumber}, was published on ${mandoReleaseDate}.`,
+  },
+].map((bio) => ({ ...bio, words: bio.text.trim().split(/\s+/).length }));
+
+const facts = [
+  { term: 'Studio', value: `${SITE.name}, independent software studio` },
+  {
+    term: 'Focus',
+    value: 'Products, developer tools and software for the self-hosting ecosystem',
+  },
+  { term: 'Website', value: SITE.domain },
+  {
+    term: 'First product',
+    value: 'Mando, an open-source dashboard for self-hosted apps and homelabs',
+  },
+  { term: `${mandoName} latest`, value: `${mandoVersion}, released ${mandoReleaseDate}` },
+  { term: `${mandoName} license`, value: mandoLicense },
+  {
+    term: `${mandoName} runs on`,
+    value: `Docker (${mandoContainerImage}) and Kubernetes`,
+  },
+];
+---
+
+<BaseLayout
+  title="Rack&Host — Press kit"
+  description="Descriptions, facts, logos and screenshots for journalists, newsletters and creators. No need to ask first."
+  onlineUnits={products.length}
+>
+  <PageHero
+    id="press-title"
+    eyebrow="Press kit"
+    title="Writing about us? Take what you need."
+    lead="Descriptions, facts, logos and screenshots for journalists, newsletters and creators. No need to ask first. If something is missing, write to us."
+  />
+
+  <section class="wrap press-section" aria-labelledby="k1">
+    <UnitHeader code="U01" label="Descriptions" id="k1" />
+    <div class="bios">
+      {
+        bios.map((bio) => (
+          <article class="bio">
+            <div class="bio-head">
+              <p class="bio-label">
+                <span
+                  class="bio-dot"
+                  style={`background: ${bio.accent};`}
+                  aria-hidden="true"
+                />
+                {bio.label}
+              </p>
+              <PressCopyButton client:visible label={bio.label} text={bio.text} />
+            </div>
+            <p class="bio-text">{bio.text}</p>
+            <p class="bio-words">{bio.words} words</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap press-section" aria-labelledby="k2">
+    <UnitHeader code="U02" label="Fact sheet" />
+    <div class="editorial-split facts-split">
+      <h2 id="k2" class="type-h2 facts-title">The essentials</h2>
+      <dl class="facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.term}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap press-section" aria-labelledby="k3">
+    <UnitHeader code="U03" label="Logos & screenshots" id="k3" />
+    <div class="assets">
+      <figure class="asset">
+        <a class="asset-link" href="/press/rack-and-host-logo-dark.svg" download>
+          <span class="asset-preview asset-preview--dark">
+            <BrandLogo variant="horizontal-dark" maskId="rhm-press-dark" class="asset-logo-horiz" />
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">Logo · horizontal · dark</span>
+            <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
+          </span>
+        </a>
+      </figure>
+
+      <figure class="asset">
+        <a class="asset-link" href="/press/rack-and-host-logo-light.svg" download>
+          <span class="asset-preview asset-preview--light">
+            <BrandLogo variant="horizontal-light" maskId="rhm-press-light" class="asset-logo-horiz" />
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">Logo · horizontal · light</span>
+            <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
+          </span>
+        </a>
+      </figure>
+
+      <figure class="asset">
+        <a class="asset-link" href="/press/rack-and-host-logo-stacked.svg" download>
+          <span class="asset-preview asset-preview--dark">
+            <BrandLogo variant="stacked" maskId="rhm-press-stacked" class="asset-logo-stacked" />
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">Logo · stacked</span>
+            <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
+          </span>
+        </a>
+      </figure>
+
+      <figure class="asset">
+        <a class="asset-link" href="/press/rack-and-host-icon.svg" download>
+          <span class="asset-preview asset-preview--icon">
+            <img
+              src="/press/rack-and-host-icon.svg"
+              alt=""
+              width="128"
+              height="128"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">Symbol · app icon</span>
+            <span class="asset-format">SVG <span aria-hidden="true">↓</span></span>
+          </span>
+        </a>
+      </figure>
+
+      <figure class="asset">
+        <a class="asset-link" href="/press/mando-logo.png" download>
+          <span class="asset-preview asset-preview--mando">
+            {
+              primaryProduct ? (
+                <Image
+                  src={primaryProduct.data.logo}
+                  alt=""
+                  width={110}
+                  densities={[1, 2]}
+                  quality={95}
+                  loading="lazy"
+                />
+              ) : (
+                <img
+                  src="/press/mando-logo.png"
+                  alt=""
+                  width="882"
+                  height="898"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )
+            }
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">{`${mandoName} logo`}</span>
+            <span class="asset-format">PNG <span aria-hidden="true">↓</span></span>
+          </span>
+        </a>
+      </figure>
+
+      <figure class="asset">
+        <a class="asset-link" href="/press/mando-v3-dashboard-mocha.png" download>
+          <span class="asset-preview asset-preview--shot">
+            {
+              primaryProduct ? (
+                <Image
+                  src={primaryProduct.data.heroScreenshot}
+                  alt=""
+                  width={640}
+                  densities={[1, 2]}
+                  quality={92}
+                  loading="lazy"
+                />
+              ) : (
+                <img
+                  src="/press/mando-v3-dashboard-mocha.png"
+                  alt=""
+                  width="3200"
+                  height="2000"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )
+            }
+          </span>
+          <span class="asset-caption">
+            <span class="sr-only">Download </span>
+            <span class="asset-name">{`${mandoName} v3 screenshots`}</span>
+            <span class="asset-format">{`${shotDims} · ${screenshotCount} files`}</span>
+          </span>
+        </a>
+        <div class="asset-files">
+          <a
+            href="/press/mando-v3-dashboard-mocha.png"
+            download
+            aria-label="Download Mando v3 Mocha screenshot"
+          >
+            Mocha
+          </a>
+          <a
+            href="/press/mando-v3-dark.png"
+            download
+            aria-label="Download Mando v3 Dark screenshot"
+          >
+            Dark
+          </a>
+          <a
+            href="/press/mando-v3-light.png"
+            download
+            aria-label="Download Mando v3 Light screenshot"
+          >
+            Light
+          </a>
+          <a
+            href="/press/mando-v3-configurator.png"
+            download
+            aria-label="Download Mando v3 Configurator screenshot"
+          >
+            Configurator
+          </a>
+        </div>
+      </figure>
+    </div>
+    <p class="assets-note">
+      Keep the logos as supplied, with clear space of one unit height around them. Write the names
+      as <strong>Rack&amp;Host</strong> and <strong>Mando</strong>.
+    </p>
+  </section>
+
+  <section class="wrap press-section press-contact" aria-labelledby="k4">
+    <UnitHeader code="U04" label="Press contact" />
+    <div class="editorial-split contact-split">
+      <h2 id="k4" class="contact-title">Interviews, early access, questions.</h2>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href={`mailto:${SITE.emails.press}`}>{SITE.emails.press}</a>
+        <a
+          class="btn btn-secondary"
+          href={SITE.links.github}
+          target="_blank"
+          rel="noopener noreferrer">GitHub</a
+        >
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .press-section {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+
+  .press-contact {
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  .bios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    margin-top: 32px;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .bio {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-3);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .bio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .bio-head :global(.press-copy) {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: 500 13px / 1 var(--font-mono);
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  .bio-head :global(.press-copy:hover) {
+    border-color: var(--text-3);
+  }
+
+  .bio-head :global(.press-copy[data-copied='true']) {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .bio-head :global(.press-copy[data-state='error']) {
+    border-color: var(--status-warn);
+    color: var(--status-warn);
+  }
+
+  .bio-text {
+    margin: 16px 0 0;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .bio-words {
+    margin: 12px 0 0;
+    color: var(--text-3);
+    font: 400 12px / 1 var(--font-mono);
+  }
+
+  .facts-split {
+    margin-top: 40px;
+  }
+
+  .facts-title {
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.08;
+  }
+
+  .facts {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts dt {
+    color: var(--text-3);
+    font: 500 12px / 1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .assets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+  }
+
+  .asset {
+    margin: 0;
+  }
+
+  .asset-link {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .asset-preview {
+    display: grid;
+    place-items: center;
+    height: 200px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .asset-preview--dark {
+    background: #141414;
+  }
+
+  .asset-preview--light {
+    background: #f3f3f2;
+  }
+
+  .asset-preview--icon {
+    background: #1a1a1a;
+  }
+
+  .asset-preview--mando {
+    background: #1e1e2e;
+  }
+
+  .asset-preview--shot {
+    background: #1e1e2e;
+  }
+
+  .asset-preview :global(img),
+  .asset-preview :global(svg) {
+    display: block;
+    overflow: visible;
+    width: auto;
+    max-width: 70%;
+    max-height: 150px;
+    height: auto;
+  }
+
+  .asset-preview--dark :global(.asset-logo-horiz),
+  .asset-preview--light :global(.asset-logo-horiz) {
+    width: 74%;
+    max-width: 74%;
+  }
+
+  .asset-preview--dark :global(.asset-logo-stacked) {
+    height: 148px;
+  }
+
+  .asset-preview--icon :global(img),
+  .asset-preview--mando :global(img) {
+    flex: none;
+  }
+
+  .asset-preview--mando :global(img) {
+    max-height: 110px;
+    border-radius: 26px;
+  }
+
+  .asset-preview--shot :global(img) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  .asset-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  .asset-name {
+    font-weight: 600;
+  }
+
+  .asset-format {
+    color: var(--text-3);
+    font: 500 12px / 1.4 var(--font-mono);
+  }
+
+  .asset-link:hover .asset-format {
+    color: var(--accent-ink);
+  }
+
+  .asset-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 8px;
+    font: 500 12px / 1.4 var(--font-mono);
+  }
+
+  .asset-files a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    color: var(--accent-ink);
+    text-underline-offset: 3px;
+  }
+
+  .assets-note {
+    max-width: 72ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .assets-note strong {
+    color: var(--text);
+  }
+
+  .contact-split {
+    margin-top: 40px;
+    align-items: end;
+  }
+
+  .contact-title {
+    max-width: 16ch;
+    margin: 0;
+    font: 800 clamp(30px, 3.6vw, 48px) / 1.06 var(--font-display);
+    letter-spacing: -0.035em;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 1023px) {
+    .bios {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .assets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 719px) {
+    .assets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+</style>

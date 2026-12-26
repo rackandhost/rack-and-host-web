@@ -1,0 +1,341 @@
+/**
+ * Rack & Host — interactive rack island.
+ * Visual source: design-reference/project/Rack4.dc.html and Guide05.dc.html.
+ * The chassis stays dark in both themes; only the surrounding page adapts.
+ */
+
+.rack {
+  --rack-shell: #0b0b0c;
+  --rack-edge: #26272a;
+  --rack-readout-bg: #050506;
+  --rack-readout-edge: #1e1f22;
+  --rack-unit: #161719;
+  --rack-unit-hover: #1c1d20;
+  --rack-unit-edge: #2a2b2e;
+  --rack-unit-edge-hover: #3c3d42;
+  --rack-empty: #111214;
+  --rack-empty-hover: #151618;
+  --rack-empty-edge: #222326;
+  --rack-empty-edge-hover: #2e2f33;
+  --rack-text: #ededed;
+  --rack-muted: #8c8c8c;
+  --rack-dot: #2b2c2f;
+  --rack-dot-edge: #3a3b3f;
+  --rack-led: #18fdc4;
+  --rack-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85);
+
+  width: 100%;
+  color: var(--rack-text);
+  font-family: var(--font-sans);
+}
+
+[data-theme='light'] .rack {
+  --rack-shadow: 0 30px 60px -28px rgba(20, 20, 20, 0.45);
+}
+
+.rack-shell {
+  position: relative;
+  padding: 14px 0;
+  border: 1px solid var(--rack-edge);
+  border-radius: 10px;
+  background: var(--rack-shell);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    var(--rack-shadow);
+}
+
+.rack-readout-row,
+.rack-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+}
+
+.rack-readout-row {
+  margin-bottom: 10px;
+}
+
+.rack-row {
+  height: 58px;
+}
+
+/* Decorative mounting screws on each side of every bay. */
+.rack-side {
+  position: relative;
+  justify-self: center;
+  width: 7px;
+  height: 36px;
+}
+
+.rack-side::before,
+.rack-side::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rack-dot);
+  box-shadow: inset 0 0 0 1px var(--rack-dot-edge);
+}
+
+.rack-side::before {
+  top: 0;
+}
+
+.rack-side::after {
+  bottom: 0;
+}
+
+/* Readout: fixed height so hover/focus never shifts the layout. */
+.rack-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--rack-readout-edge);
+  border-radius: 4px;
+  background: var(--rack-readout-bg);
+  color: var(--rack-muted);
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.rack-prompt {
+  flex: none;
+  color: var(--accent);
+}
+
+.rack-readout-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.rack-readout-text[data-state='active'] {
+  color: var(--accent);
+}
+
+.rack-readout-text[data-state='empty'] {
+  color: #9a9a9a;
+}
+
+@keyframes rack-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.rack-caret {
+  flex: none;
+  width: 6px;
+  height: 12px;
+  background: var(--accent);
+  animation: rack-caret 1.1s steps(1) infinite;
+}
+
+.rack-units {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rack-unit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 58px;
+  padding: 0 16px 0 18px;
+  overflow: hidden;
+  border-radius: 6px;
+  text-decoration: none;
+  transition:
+    transform var(--t-med) var(--ease),
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+}
+
+.rack-unit--online {
+  border: 1px solid var(--rack-unit-edge);
+  background: var(--rack-unit);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--rack-text);
+}
+
+.rack-unit--online[data-active='true'] {
+  transform: translateX(6px);
+  border-color: var(--rack-unit-edge-hover);
+  background: var(--rack-unit-hover);
+}
+
+.rack-unit--empty {
+  border: 1px solid var(--rack-empty-edge);
+  background: var(--rack-empty);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  color: var(--rack-text);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  appearance: none;
+}
+
+.rack-unit--empty[data-active='true'] {
+  transform: translateX(3px);
+  border-color: var(--rack-empty-edge-hover);
+  background: var(--rack-empty-hover);
+}
+
+.rack-unit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.rack-unit-accent {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--unit-accent, var(--product-mando));
+}
+
+.rack-led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rack-led);
+  box-shadow: 0 0 6px rgba(24, 253, 196, 0.55);
+}
+
+.rack-led--off {
+  background: #26272a;
+  box-shadow: inset 0 0 0 1px #34353a;
+}
+
+@keyframes rack-led-pulse {
+  0%,
+  84% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 0.4;
+  }
+
+  92% {
+    opacity: 1;
+  }
+}
+
+.rack-unit--online .rack-led {
+  animation: rack-led-pulse 3.2s infinite;
+}
+
+.rack-unit-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rack-unit-code {
+  color: var(--rack-muted);
+  font: 500 10px / 1 var(--font-mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.rack-unit-name {
+  font: 700 18px / 1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.rack-vent {
+  flex: 1;
+  min-width: 24px;
+  height: 14px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1.2px, transparent 1.6px);
+  background-size: 7px 7px;
+}
+
+.rack-version {
+  color: var(--unit-accent, var(--product-mando));
+  font: 500 11px / 1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.rack-divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  background: #2a2b2e;
+}
+
+.rack-license {
+  color: var(--rack-muted);
+  font: 500 10px / 1 var(--font-mono);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.rack-slot {
+  flex: none;
+  width: 56px;
+  height: 14px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.09) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.rack-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--text-3);
+  font: 500 12px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 520px) {
+  .rack-license,
+  .rack-divider {
+    display: none;
+  }
+
+  .rack-vent {
+    min-width: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-unit {
+    transition: none;
+  }
+
+  .rack-unit--online .rack-led,
+  .rack-caret {
+    animation: none;
+  }
+}

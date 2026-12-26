@@ -1,0 +1,73 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  led?: 'static' | 'live' | 'none';
+}
+
+const { id, eyebrow, title, lead, led = 'static' } = Astro.props;
+---
+
+<section class="hero-grid page-hero" aria-labelledby={id}>
+  <div class="wrap page-hero-inner">
+    <p class="page-hero-eyebrow">
+      {
+        led !== 'none' && (
+          <span
+            class:list={['page-hero-led', { 'led-live': led === 'live' }]}
+            aria-hidden="true"
+          />
+        )
+      }
+      {eyebrow}
+    </p>
+    <h1 id={id} class="page-hero-title">{title}</h1>
+    <p class="page-hero-lead">{lead}</p>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-hero-inner {
+    padding-top: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .page-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-2);
+    font: 500 12px / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .page-hero-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .page-hero-title {
+    max-width: 18ch;
+    margin: 20px 0 0;
+    font: 800 clamp(40px, 5.4vw, 76px) / 1 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .page-hero-lead {
+    max-width: 58ch;
+    margin: 24px 0 0;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+  }
+</style>

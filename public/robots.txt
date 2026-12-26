@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rackandhost.com/sitemap-index.xml

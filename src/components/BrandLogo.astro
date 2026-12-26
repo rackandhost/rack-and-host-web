@@ -1,0 +1,99 @@
+---
+interface Props {
+  variant?: 'horizontal-dark' | 'horizontal-light' | 'stacked';
+  maskId: string;
+  class?: string;
+}
+
+const { variant = 'horizontal-dark', maskId, class: className } = Astro.props;
+const isStacked = variant === 'stacked';
+const foreground = variant === 'horizontal-light' ? '#141414' : '#F2F2F2';
+---
+
+{
+  isStacked ? (
+    <svg
+      class:list={['brand-logo', className]}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 500 384"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g transform="translate(96.4 0) scale(3.2)">
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
+          <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
+          <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
+          <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+          <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
+          <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+          <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
+          <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+        </mask>
+        <g fill={foreground} mask={`url(#${maskId})`}>
+          <rect x="0" y="0" width="96" height="20" rx="5"></rect>
+          <rect x="0" y="30" width="96" height="20" rx="5"></rect>
+          <rect x="0" y="60" width="96" height="20" rx="5"></rect>
+        </g>
+        <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
+        <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
+      </g>
+      <text
+        x="250"
+        y="374"
+        text-anchor="middle"
+        font-size="100"
+        font-family="Manrope Variable, Manrope, sans-serif"
+        font-weight="450"
+        letter-spacing="-3"
+        fill={foreground}
+      >
+        Rack&amp;Host
+      </text>
+    </svg>
+  ) : (
+    <svg
+      class:list={['brand-logo', className]}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 -8 640 98"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g transform="translate(0 -6) scale(1.15)">
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-2" y="-2" width="100" height="84">
+          <rect x="-2" y="-2" width="100" height="84" fill="#fff"></rect>
+          <circle cx="13" cy="10" r="5.5" fill="#000"></circle>
+          <rect x="62" y="8.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+          <circle cx="13" cy="40" r="5.5" fill="#000"></circle>
+          <rect x="62" y="38.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+          <circle cx="13" cy="70" r="5.5" fill="#000"></circle>
+          <rect x="62" y="68.5" width="22" height="3" rx="1.5" fill="#000"></rect>
+        </mask>
+        <g fill={foreground} mask={`url(#${maskId})`}>
+          <rect x="0" y="0" width="96" height="20" rx="5"></rect>
+          <rect x="0" y="30" width="96" height="20" rx="5"></rect>
+          <rect x="0" y="60" width="96" height="20" rx="5"></rect>
+        </g>
+        <circle cx="13" cy="10" r="5.5" fill="#141414"></circle>
+        <circle cx="13" cy="10" r="3.25" fill="#18FDC4"></circle>
+      </g>
+      <text
+        x="136"
+        y="76"
+        font-size="100"
+        font-family="Manrope Variable, Manrope, sans-serif"
+        font-weight="450"
+        letter-spacing="-3"
+        fill={foreground}
+      >
+        Rack&amp;Host
+      </text>
+    </svg>
+  )
+}
+
+<style>
+  .brand-logo {
+    display: block;
+    overflow: visible;
+  }
+</style>

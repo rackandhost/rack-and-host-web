@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPublishedJournalPosts } from '../../lib/content';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+
+export async function getStaticPaths() {
+  const posts = await getPublishedJournalPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const toc =
+  post.data.toc ??
+  headings
+    .filter((heading) => heading.depth === 2)
+    .map((heading) => ({ id: heading.slug, label: heading.text }));
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  pubDate={post.data.pubDate}
+  categoryLabel={post.data.categoryLabel}
+  product={post.data.product}
+  productAccent={post.data.productAccent}
+  version={post.data.version}
+  heroImage={post.data.heroImage}
+  heroImageAlt={post.data.heroImageAlt}
+  heroImageCaption={post.data.heroImageCaption}
+  toc={toc}
+>
+  <Content />
+</ArticleLayout>
